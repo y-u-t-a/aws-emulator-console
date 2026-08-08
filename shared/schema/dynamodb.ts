@@ -1,6 +1,17 @@
 import * as v from 'valibot'
+import type { DynamoDbAttributeValue } from '#shared/model/dynamodb'
 
 const tableNamePattern = /^[a-zA-Z0-9_.-]{3,255}$/
+
+// DocumentClient がマーシャリングできる値。M・L のネストを許容するため再帰定義にする
+const attributeValueSchema: v.GenericSchema<DynamoDbAttributeValue> = v.lazy(() => v.union([
+  v.string(),
+  v.number(),
+  v.boolean(),
+  v.null(),
+  v.array(attributeValueSchema),
+  v.record(v.string(), attributeValueSchema),
+]))
 
 export const deleteDynamoDbTablesApiRequestSchema = v.object({
   names: v.array(v.pipe(v.string(), v.minLength(1))),
@@ -24,7 +35,7 @@ export const deleteDynamoDbItemsApiRequestSchema = v.object({
 })
 
 export const putDynamoDbItemApiRequestSchema = v.object({
-  item: v.record(v.string(), v.union([v.string(), v.number(), v.boolean(), v.null()])),
+  item: v.record(v.string(), attributeValueSchema),
 })
 
 export const createDynamoDbTableApiRequestSchema = v.object({

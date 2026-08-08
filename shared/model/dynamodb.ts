@@ -27,7 +27,15 @@ export type DynamoDbTable = {
   }[]
 }
 
-export type DynamoDbItem = Record<string, string | number | boolean | null>
+export type DynamoDbAttributeValue
+  = | string
+    | number
+    | boolean
+    | null
+    | DynamoDbAttributeValue[]
+    | { [key: string]: DynamoDbAttributeValue }
+
+export type DynamoDbItem = Record<string, DynamoDbAttributeValue>
 
 export type DynamoDbTableDetail = DynamoDbTable & {
   Arn: string
