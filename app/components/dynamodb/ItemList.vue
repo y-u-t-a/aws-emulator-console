@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { TableColumn } from '@nuxt/ui'
-import type { DynamoDbItem } from '~~/shared/model/dynamodb'
+import type { DynamoDbAttributeValue, DynamoDbItem } from '~~/shared/model/dynamodb'
 import type { KeyType } from '@aws-sdk/client-dynamodb'
 
 const props = defineProps<{
@@ -25,6 +25,13 @@ function extractKey(item: DynamoDbItem): Record<string, string | number> {
   )
 }
 
+// M・L 型はオブジェクトのまま描画すると [object Object] になるため JSON 表記にする
+function formatValue(value: DynamoDbAttributeValue | undefined): string {
+  if (value === undefined) return ''
+  if (typeof value === 'string') return value
+  return JSON.stringify(value)
+}
+
 const columns = computed<TableColumn<DynamoDbItem>[]>(() => {
   const keys = new Set<string>()
   for (const item of props.items) {
@@ -32,7 +39,11 @@ const columns = computed<TableColumn<DynamoDbItem>[]>(() => {
   }
   return [
     createSelectColumn<DynamoDbItem>(),
-    ...[...keys].map(key => ({ accessorKey: key, header: key })),
+    ...[...keys].map(key => ({
+      accessorKey: key,
+      header: key,
+      cell: ({ row }) => formatValue(row.original[key]),
+    } satisfies TableColumn<DynamoDbItem>)),
   ]
 })
 </script>

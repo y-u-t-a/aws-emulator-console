@@ -21,6 +21,15 @@ async function createItem(page: Page, tableName: string, key: string, value: str
   await expect(page).toHaveURL(`/dynamodb/${tableName}`)
 }
 
+async function createItemByJson(page: Page, tableName: string, item: object) {
+  await page.getByRole('link', { name: 'アイテム作成' }).click()
+  await expect(page).toHaveURL(`/dynamodb/${tableName}/items/new`)
+  await page.getByRole('tab', { name: 'JSON' }).click()
+  await page.locator('[name="item-json"]').fill(JSON.stringify(item, null, 2))
+  await page.getByRole('button', { name: '作成' }).click()
+  await expect(page).toHaveURL(`/dynamodb/${tableName}`)
+}
+
 test.describe('DynamoDB', () => {
   let tableName: string
   let pk: string
@@ -49,6 +58,57 @@ test.describe('DynamoDB', () => {
     await page.locator(`[name="${pk}"]`).fill('item-001')
     await page.getByRole('button', { name: 'Query 実行' }).click()
     await expect(page.getByRole('cell', { name: 'item-001' })).toBeVisible()
+  })
+
+  test('JSON 直接入力でアイテム作成', async ({ page }) => {
+    await createTable(page, tableName, pk)
+    await navigateToTable(page, tableName)
+    await createItemByJson(page, tableName, {
+      [pk]: 'json-item-001',
+      profile: { name: 'Alice', age: 30 },
+      tags: ['a', 'b'],
+    })
+
+    await page.getByRole('button', { name: 'Scan 実行' }).click()
+    await expect(page.getByRole('cell', { name: 'json-item-001' })).toBeVisible()
+    await expect(page.getByRole('cell', { name: '{"name":"Alice","age":30}' })).toBeVisible()
+    await expect(page.getByRole('cell', { name: '["a","b"]' })).toBeVisible()
+  })
+
+  test('タブを切り替えても入力内容が保持される', async ({ page }) => {
+    await createTable(page, tableName, pk)
+    await navigateToTable(page, tableName)
+
+    await page.getByRole('link', { name: 'アイテム作成' }).click()
+    await page.locator(`[name="${pk}"]`).fill('form-value')
+
+    const json = JSON.stringify({ [pk]: 'json-value', nested: { a: 1 } }, null, 2)
+    await page.getByRole('tab', { name: 'JSON' }).click()
+    await page.locator('[name="item-json"]').fill(json)
+
+    // フォームの入力は JSON で上書きされない
+    await page.getByRole('tab', { name: 'フォーム' }).click()
+    await expect(page.locator(`[name="${pk}"]`)).toHaveValue('form-value')
+
+    // JSON の入力もフォームで上書きされない
+    await page.getByRole('tab', { name: 'JSON' }).click()
+    await expect(page.locator('[name="item-json"]')).toHaveValue(json)
+  })
+
+  test('JSON が不正でもタブを切り替えられる', async ({ page }) => {
+    await createTable(page, tableName, pk)
+    await navigateToTable(page, tableName)
+
+    await page.getByRole('link', { name: 'アイテム作成' }).click()
+    await page.getByRole('tab', { name: 'JSON' }).click()
+    await page.locator('[name="item-json"]').fill('{ "id": ')
+
+    await page.getByRole('tab', { name: 'フォーム' }).click()
+    await expect(page.locator('[name="item-json"]')).toBeHidden()
+
+    // 構文が壊れたままの JSON もそのまま残る
+    await page.getByRole('tab', { name: 'JSON' }).click()
+    await expect(page.locator('[name="item-json"]')).toHaveValue('{ "id": ')
   })
 
   test('アイテム削除', async ({ page }) => {
