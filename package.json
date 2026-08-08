@@ -12,21 +12,21 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@aws-sdk/client-dynamodb": "3.1048.0",
-    "@aws-sdk/client-s3": "3.1048.0",
-    "@aws-sdk/client-sqs": "3.1048.0",
-    "@aws-sdk/lib-dynamodb": "3.1048.0",
-    "@nuxt/ui": "4.7.1",
-    "nuxt": "4.4.2",
-    "tailwindcss": "4.3.0",
-    "valibot": "1.4.0"
+    "@aws-sdk/client-dynamodb": "3.1106.0",
+    "@aws-sdk/client-s3": "3.1106.0",
+    "@aws-sdk/client-sqs": "3.1106.0",
+    "@aws-sdk/lib-dynamodb": "3.1106.0",
+    "@nuxt/ui": "4.10.0",
+    "nuxt": "4.5.2",
+    "tailwindcss": "4.3.3",
+    "valibot": "1.4.2"
   },
   "devDependencies": {
-    "@nuxt/eslint": "1.15.2",
-    "@playwright/test": "1.60.0",
-    "@types/node": "25.8.0",
-    "eslint": "10.4.0",
+    "@nuxt/eslint": "1.17.0",
+    "@playwright/test": "1.62.1",
+    "@types/node": "26.2.0",
+    "eslint": "10.8.1",
     "typescript": "6.0.3",
-    "vue-tsc": "3.2.9"
+    "vue-tsc": "3.3.9"
   }
 }
