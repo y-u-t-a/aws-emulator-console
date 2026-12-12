@@ -1,13 +1,12 @@
 <script setup lang="ts">
-import type { BreadcrumbItem } from '@nuxt/ui'
-import type { DynamoDbTableDetail } from '~~/shared/model/dynamodb'
-import type { Field, FieldType } from '~~/app/components/dynamodb/ItemFieldRow.vue'
+import type { BreadcrumbItem, Form, FormSubmitEvent } from '@nuxt/ui'
+import { createDynamoDbItemFormSchema } from '#shared/schema/dynamodb'
+import type { CreateDynamoDbItemForm, DynamoDbItemField, DynamoDbTableDetail, PutDynamoDbItemApiRequest } from '#shared/model/dynamodb'
 
 const route = useRoute('dynamodb-tableName-items-new')
 const tableName = computed(() => route.params.tableName)
 
 const toast = useToast()
-const submitting = ref(false)
 
 const { data: table } = await useFetch<DynamoDbTableDetail>(
   () => `/api/dynamodb/${tableName.value}`,
@@ -23,38 +22,39 @@ const keySchemaKeys = computed(() =>
   new Set(table.value?.KeySchema.map(k => k.AttributeName) ?? []),
 )
 
-function makeInitialFields(): Field[] {
+function makeInitialFields(): DynamoDbItemField[] {
   if (!table.value) return [{ key: '', type: 'S', value: '' }]
   return table.value.KeySchema.map(k => ({
     key: k.AttributeName,
-    type: 'S' as FieldType,
+    type: 'S',
     value: '',
   }))
 }
 
-const fields = ref<Field[]>([])
+const state = reactive<CreateDynamoDbItemForm>({ fields: [] })
 watch(table, () => {
-  fields.value = makeInitialFields()
+  state.fields = makeInitialFields()
 }, { immediate: true })
 
-const rowRefs = useTemplateRef<{ hasError: boolean, touchAll: () => void }[]>('rows')
+const formRef = useTemplateRef<Form<CreateDynamoDbItemForm>>('form')
 
 function addField() {
-  fields.value.push({ key: '', type: 'S', value: '' })
+  state.fields.push({ key: '', type: 'S', value: '' })
 }
 
 function removeField(index: number) {
-  fields.value.splice(index, 1)
+  state.fields.splice(index, 1)
+  // エラーは行の添字で紐づくため、削除で行がずれる前のエラーを残さない
+  formRef.value?.clear()
 }
 
 const canSubmit = computed(() =>
-  fields.value.length > 0
+  state.fields.length > 0
   && keySchemaKeys.value.size > 0
-  && [...keySchemaKeys.value].every(k => fields.value.some(f => f.key === k))
-  && !(rowRefs.value?.some(r => r.hasError) ?? false),
+  && [...keySchemaKeys.value].every(k => state.fields.some(f => f.key === k)),
 )
 
-function toItem(fs: Field[]): Record<string, string | number | boolean | null> {
+function toItem(fs: DynamoDbItemField[]): Record<string, string | number | boolean | null> {
   const obj: Record<string, string | number | boolean | null> = {}
   for (const f of fs) {
     if (!f.key.trim()) continue
@@ -66,17 +66,13 @@ function toItem(fs: Field[]): Record<string, string | number | boolean | null> {
   return obj
 }
 
-const jsonPreview = computed(() => JSON.stringify(toItem(fields.value), null, 2))
+const jsonPreview = computed(() => JSON.stringify(toItem(state.fields), null, 2))
 
-async function submit() {
-  rowRefs.value?.forEach(r => r.touchAll())
-  if (!canSubmit.value) return
-
-  submitting.value = true
+async function submit(event: FormSubmitEvent<CreateDynamoDbItemForm>) {
   try {
     await $fetch(`/api/dynamodb/${tableName.value}/items`, {
       method: 'POST',
-      body: { item: toItem(fields.value) },
+      body: { item: toItem(event.data.fields) } satisfies PutDynamoDbItemApiRequest,
     })
     toast.add({ title: 'アイテムを作成しました', color: 'success' })
     await navigateTo({ name: 'dynamodb-tableName', params: { tableName: tableName.value } })
@@ -86,8 +82,6 @@ async function submit() {
       description: e instanceof Error ? e.message : undefined,
       color: 'error',
     })
-  } finally {
-    submitting.value = false
   }
 }
 </script>
@@ -97,16 +91,22 @@ async function submit() {
     <UBreadcrumb :items="bread" />
 
     <div class="grid grid-cols-1 md:grid-cols-[65%_35%] gap-6">
-      <div class="flex flex-col gap-3">
+      <UForm
+        ref="form"
+        :schema="createDynamoDbItemFormSchema"
+        :state="state"
+        class="flex flex-col gap-3"
+        @submit="submit"
+      >
         <h2 class="font-semibold">
           フィールド
         </h2>
 
         <DynamodbItemFieldRow
-          v-for="(field, index) in fields"
-          ref="rows"
+          v-for="(field, index) in state.fields"
           :key="index"
-          v-model="fields[index]!"
+          v-model="state.fields[index]!"
+          :name="`fields.${index}`"
           :key-fixed="keySchemaKeys.has(field.key)"
           @remove="removeField(index)"
         />
@@ -131,21 +131,21 @@ async function submit() {
             キャンセル
           </UButton>
           <UButton
+            type="submit"
             color="primary"
-            :loading="submitting"
+            loading-auto
             :disabled="!canSubmit"
-            @click="submit"
           >
             作成
           </UButton>
         </div>
-      </div>
+      </UForm>
 
       <div class="flex flex-col gap-3">
         <h2 class="font-semibold">
           JSON プレビュー
         </h2>
-        <pre class="bg-neutral-100 dark:bg-neutral-900 rounded-md p-4 text-sm font-mono overflow-auto">{{ jsonPreview }}</pre>
+        <pre class="bg-elevated rounded-md p-4 text-sm font-mono overflow-auto">{{ jsonPreview }}</pre>
       </div>
     </div>
   </div>

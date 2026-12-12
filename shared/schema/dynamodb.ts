@@ -27,6 +27,37 @@ export const putDynamoDbItemApiRequestSchema = v.object({
   item: v.record(v.string(), v.union([v.string(), v.number(), v.boolean(), v.null()])),
 })
 
+export const dynamoDbItemFieldSchema = v.pipe(
+  v.object({
+    key: v.pipe(
+      v.string(),
+      v.check(input => input.trim() !== '', 'キー名を入力してください'),
+    ),
+    type: v.picklist(['S', 'N', 'BOOL', 'NULL']),
+    value: v.string(),
+  }),
+  v.forward(
+    v.partialCheck(
+      [['type'], ['value']],
+      input => input.type === 'BOOL' || input.type === 'NULL' || input.value.trim() !== '',
+      '値を入力してください',
+    ),
+    ['value'],
+  ),
+  v.forward(
+    v.partialCheck(
+      [['type'], ['value']],
+      input => input.type !== 'N' || !Number.isNaN(Number(input.value)),
+      '数値を入力してください',
+    ),
+    ['value'],
+  ),
+)
+
+export const createDynamoDbItemFormSchema = v.object({
+  fields: v.array(dynamoDbItemFieldSchema),
+})
+
 export const createDynamoDbTableApiRequestSchema = v.object({
   name: v.pipe(
     v.string(),
