@@ -25,9 +25,10 @@ export function BucketDeleteButton({ buckets, onDeleted }: { buckets: S3Bucket[]
   return (
     <ConfirmActionButton
       buttonText="削除"
-      header="バケットの削除"
-      question="以下のバケットを完全に削除しますか？"
+      header="バケットを削除"
+      resourceName="バケット"
       targets={names}
+      question="を完全に削除しますか？"
       consequence="バケット内のオブジェクトもすべて削除されます。"
       confirmText="削除"
       requireConfirmationInput

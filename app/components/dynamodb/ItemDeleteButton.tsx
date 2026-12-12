@@ -13,6 +13,7 @@ type Props = {
 
 export function ItemDeleteButton({ tableName, items, keySchema, onDeleted }: Props) {
   const notify = useNotify()
+  const labels = items.map(item => itemKeyLabel(item, keySchema))
 
   async function deleteItems() {
     try {
@@ -32,9 +33,10 @@ export function ItemDeleteButton({ tableName, items, keySchema, onDeleted }: Pro
   return (
     <ConfirmActionButton
       buttonText="削除"
-      header="アイテムの削除"
-      question="以下のアイテムを完全に削除しますか？"
-      targets={items.map(item => itemKeyLabel(item, keySchema))}
+      header="アイテムを削除"
+      resourceName="アイテム"
+      targets={labels}
+      question="を完全に削除しますか？"
       confirmText="削除"
       disabled={items.length === 0}
       onConfirm={deleteItems}

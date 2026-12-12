@@ -7,17 +7,19 @@ import Input from '@cloudscape-design/components/input'
 import Modal from '@cloudscape-design/components/modal'
 import SpaceBetween from '@cloudscape-design/components/space-between'
 
-// Delete with additional confirmation パターンで入力を求める語
-const CONFIRMATION_WORD = 'confirm'
+// Delete with additional confirmation パターンで入力を求める語。ガイドラインに従い UI の言語に合わせる
+const CONFIRMATION_WORD = '確認'
 
 type Props = {
   buttonText: string
-  // 「〇〇の削除」の形にする
+  // 「〇〇を削除」のように動詞と対象の種類を含める
   header: string
-  // 「以下の〇〇を完全に削除しますか？」のような問いかけ
-  question: string
+  // 「バケット」のような対象の種類
+  resourceName: string
   targets: string[]
-  // 操作によって起きること（配下のデータも消えるなど）。警告として表示する
+  // 対象を表す語に続ける問いかけ（例: 「を完全に削除しますか？」）
+  question: string
+  // 操作によって起きること（配下のデータも消えるなど）
   consequence?: string
   confirmText: string
   // 影響が大きく元に戻せない操作では、確認の文字入力を求める
@@ -31,8 +33,9 @@ type Props = {
 export function ConfirmActionButton({
   buttonText,
   header,
-  question,
+  resourceName,
   targets,
+  question,
   consequence,
   confirmText,
   requireConfirmationInput,
@@ -98,28 +101,28 @@ export function ConfirmActionButton({
         )}
       >
         <SpaceBetween size="m">
+          {/* Reassurance: 1 件なら名前を、複数なら件数と種類を太字で示す */}
           <Box variant="span">
+            {targets.length === 1
+              ? (
+                  <>
+                    {resourceName}
+                    {' '}
+                    <Box variant="strong">{targets[0]}</Box>
+                    {' '}
+                  </>
+                )
+              : <Box variant="strong">{`${targets.length} 件の${resourceName}`}</Box>}
             {question}
             この操作は元に戻せません。
           </Box>
-          <ul>
-            {targets.map(target => (
-              <li key={target}>
-                <Box
-                  variant="span"
-                  fontWeight="bold"
-                >
-                  {target}
-                </Box>
-              </li>
-            ))}
-          </ul>
           {consequence && (
-            <Alert type="warning">{consequence}</Alert>
+            // 影響が大きい操作（additional confirmation）は warning、それ以外は info で示す
+            <Alert type={requireConfirmationInput ? 'warning' : 'info'}>{consequence}</Alert>
           )}
           {requireConfirmationInput && (
             <FormField
-              label={`誤操作を防ぐため、確認として「${CONFIRMATION_WORD}」と入力してください。`}
+              label={`誤操作を防ぐため、「${CONFIRMATION_WORD}」と入力してください。`}
             >
               <Input
                 value={confirmationInput}

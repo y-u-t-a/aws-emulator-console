@@ -31,9 +31,10 @@ export function ObjectDeleteButton({ bucketName, objects, onDeleted }: Props) {
   return (
     <ConfirmActionButton
       buttonText="削除"
-      header="オブジェクトの削除"
-      question="以下のオブジェクトを完全に削除しますか？"
+      header="オブジェクトを削除"
+      resourceName="オブジェクト"
       targets={keys}
+      question="を完全に削除しますか？"
       consequence="フォルダを選んだ場合は、フォルダ内のオブジェクトもすべて削除されます。"
       confirmText="削除"
       requireConfirmationInput

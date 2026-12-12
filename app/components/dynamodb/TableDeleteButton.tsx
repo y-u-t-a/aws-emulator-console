@@ -25,9 +25,10 @@ export function TableDeleteButton({ tables, onDeleted }: { tables: DynamoDbTable
   return (
     <ConfirmActionButton
       buttonText="削除"
-      header="テーブルの削除"
-      question="以下のテーブルを完全に削除しますか？"
+      header="テーブルを削除"
+      resourceName="テーブル"
       targets={names}
+      question="を完全に削除しますか？"
       consequence="テーブル内のアイテムもすべて削除されます。"
       confirmText="削除"
       requireConfirmationInput

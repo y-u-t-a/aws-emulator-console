@@ -25,9 +25,10 @@ export function QueuePurgeButton({ queues, onPurged }: { queues: SqsQueue[], onP
   return (
     <ConfirmActionButton
       buttonText="メッセージをクリア"
-      header="メッセージのクリア"
-      question="以下のキューのメッセージをすべて削除しますか？"
+      header="メッセージをクリア"
+      resourceName="キュー"
       targets={names}
+      question="のメッセージをすべて削除しますか？"
       consequence="処理中のメッセージも削除されます。"
       confirmText="クリア"
       requireConfirmationInput

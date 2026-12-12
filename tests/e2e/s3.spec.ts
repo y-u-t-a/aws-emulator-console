@@ -14,7 +14,7 @@ async function createBucket(page: Page, bucketName: string) {
 
 async function confirmDeletion(page: Page) {
   const dialog = page.getByRole('dialog')
-  await dialog.getByRole('textbox').fill('confirm')
+  await dialog.getByRole('textbox').fill('確認')
   await dialog.getByRole('button', { name: '削除' }).click()
 }
 
