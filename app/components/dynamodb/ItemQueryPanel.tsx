@@ -1,14 +1,12 @@
 import { useState } from 'react'
 import Button from '@cloudscape-design/components/button'
 import FormField from '@cloudscape-design/components/form-field'
-import Header from '@cloudscape-design/components/header'
 import Input from '@cloudscape-design/components/input'
 import SpaceBetween from '@cloudscape-design/components/space-between'
 import { queryDynamoDbItemsApiRequestSchema } from '#shared/schema/dynamodb'
 import type { DynamoDbItem, QueryDynamoDbItemsApiRequest } from '#shared/model/dynamodb'
 import { useValibotForm } from '../../hooks/useValibotForm'
 import { apiFetch } from '../../utils/api'
-import { ItemDeleteButton } from './ItemDeleteButton'
 import { ItemTable } from './ItemTable'
 import type { KeySchema } from './itemKey'
 
@@ -58,26 +56,15 @@ export function ItemQueryPanel({ tableName, partitionKeyName, sortKeyName, keySc
   return (
     <ItemTable
       tableName={tableName}
+      title="Query 結果"
       items={items}
+      totalCount={String(items.length)}
       loading={loading}
-      error={error ? { header: 'Query に失敗しました', message: error } : undefined}
+      error={error ? { header: 'Query できませんでした', message: error } : undefined}
       keySchema={keySchema}
       selected={selected}
       onSelectionChange={setSelected}
-      header={(
-        <Header
-          actions={(
-            <ItemDeleteButton
-              tableName={tableName}
-              items={selected}
-              keySchema={keySchema}
-              onDeleted={execute}
-            />
-          )}
-        >
-          Query 結果
-        </Header>
-      )}
+      onDeleted={() => execute()}
       filter={(
         <form
           ref={formRef}

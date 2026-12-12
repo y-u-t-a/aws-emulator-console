@@ -1,13 +1,12 @@
 import { useState } from 'react'
 import { useParams } from 'react-router'
 import Alert from '@cloudscape-design/components/alert'
-import Button from '@cloudscape-design/components/button'
 import Container from '@cloudscape-design/components/container'
-import ContentLayout from '@cloudscape-design/components/content-layout'
 import Header from '@cloudscape-design/components/header'
 import KeyValuePairs from '@cloudscape-design/components/key-value-pairs'
 import SpaceBetween from '@cloudscape-design/components/space-between'
 import type { SqsMessage, SqsQueueDetail } from '#shared/model/sqs'
+import { RefreshButton } from '../../components/common/RefreshButton'
 import { MessageList } from '../../components/sqs/MessageList'
 import { MessageReceiveControls } from '../../components/sqs/MessageReceiveControls'
 import { MessageSendForm } from '../../components/sqs/MessageSendForm'
@@ -15,18 +14,20 @@ import { QueueEditButton } from '../../components/sqs/QueueEditButton'
 import { QueueTypeBadge } from '../../components/sqs/QueueTypeBadge'
 import { useFetch } from '../../hooks/useFetch'
 
+// Cloudscape の Details page パターン。ContentLayout は使わず、見出しと内容を縦に並べる
 export function QueueDetailPage() {
   const { queueName = '' } = useParams()
   const { data: queue, error, loading, refresh } = useFetch<SqsQueueDetail>(`/api/sqs/${encodeURIComponent(queueName)}`)
   const [messages, setMessages] = useState<SqsMessage[]>([])
 
   return (
-    <ContentLayout header={<Header variant="h1">{queueName}</Header>}>
+    <SpaceBetween size="m">
+      <Header variant="h1">{queueName}</Header>
       {error
         ? (
             <Alert
               type="error"
-              header="キュー情報の取得に失敗しました"
+              header="キューの情報を取得できませんでした"
             >
               {error.message}
             </Alert>
@@ -42,13 +43,10 @@ export function QueueDetailPage() {
                         direction="horizontal"
                         size="xs"
                       >
-                        <Button
-                          iconName="refresh"
+                        <RefreshButton
                           loading={loading}
-                          onClick={refresh}
-                        >
-                          再読み込み
-                        </Button>
+                          onRefresh={refresh}
+                        />
                         {queue && (
                           <QueueEditButton
                             queueName={queue.Name}
@@ -59,7 +57,7 @@ export function QueueDetailPage() {
                       </SpaceBetween>
                     )}
                   >
-                    キュー情報
+                    キューの設定
                   </Header>
                 )}
               >
@@ -74,7 +72,7 @@ export function QueueDetailPage() {
                       { label: 'メッセージ数（処理中）', value: queue.ApproximateNumberOfMessagesNotVisible },
                       { label: 'メッセージ数（遅延中）', value: queue.ApproximateNumberOfMessagesDelayed },
                       ...(queue.Type === 'fifo'
-                        ? [{ label: 'コンテンツベース重複排除', value: queue.ContentBasedDeduplication ? '有効' : '無効' }]
+                        ? [{ label: 'コンテンツベースの重複排除', value: queue.ContentBasedDeduplication ? '有効' : '無効' }]
                         : []),
                     ]}
                   />
@@ -105,6 +103,6 @@ export function QueueDetailPage() {
               />
             </SpaceBetween>
           )}
-    </ContentLayout>
+    </SpaceBetween>
   )
 }
