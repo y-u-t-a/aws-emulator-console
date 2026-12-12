@@ -2,6 +2,7 @@ import Button from '@cloudscape-design/components/button'
 import Link from '@cloudscape-design/components/link'
 import SpaceBetween from '@cloudscape-design/components/space-between'
 import type { DynamoDbTable } from '#shared/model/dynamodb'
+import { RefreshButton } from '../../components/common/RefreshButton'
 import { ResourceTable } from '../../components/common/ResourceTable'
 import { KeySchemaBadges } from '../../components/dynamodb/KeySchemaBadges'
 import { TableDeleteButton } from '../../components/dynamodb/TableDeleteButton'
@@ -60,11 +61,9 @@ export function TableListPage() {
             direction="horizontal"
             size="xs"
           >
-            <Button
-              iconName="refresh"
-              ariaLabel="再読み込み"
+            <RefreshButton
               loading={loading}
-              onClick={reload}
+              onRefresh={reload}
             />
             <TableDeleteButton
               tables={selectedItems}

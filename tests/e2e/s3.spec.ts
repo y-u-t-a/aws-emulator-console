@@ -63,7 +63,8 @@ test.describe('S3', () => {
     await dialog.locator('input[type="file"]').setInputFiles(filePath)
     await dialog.getByRole('button', { name: 'アップロード' }).click()
 
-    await expect(page.getByRole('cell', { name: fileName, exact: true })).toBeVisible()
+    // 先頭列は行見出し（rowheader）になっている
+    await expect(page.getByRole('rowheader', { name: fileName, exact: true })).toBeVisible()
   })
 
   test('バケット削除', async ({ page }) => {

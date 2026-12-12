@@ -1,7 +1,7 @@
-import Button from '@cloudscape-design/components/button'
 import Link from '@cloudscape-design/components/link'
 import SpaceBetween from '@cloudscape-design/components/space-between'
 import type { S3Bucket } from '#shared/model/s3'
+import { RefreshButton } from '../../components/common/RefreshButton'
 import { ResourceTable } from '../../components/common/ResourceTable'
 import { BucketCreateButton } from '../../components/s3/BucketCreateButton'
 import { BucketDeleteButton } from '../../components/s3/BucketDeleteButton'
@@ -36,7 +36,7 @@ export function BucketListPage() {
             </Link>
           ),
         },
-        { id: 'creationDate', header: '作成日時', cell: item => item.CreationDate },
+        { id: 'creationDate', header: '作成日時', cell: item => item.CreationDate ?? '-' },
       ]}
       emptyAction={(
         <BucketCreateButton
@@ -54,11 +54,9 @@ export function BucketListPage() {
             direction="horizontal"
             size="xs"
           >
-            <Button
-              iconName="refresh"
-              ariaLabel="再読み込み"
+            <RefreshButton
               loading={loading}
-              onClick={reload}
+              onRefresh={reload}
             />
             <BucketDeleteButton
               buckets={selectedItems}

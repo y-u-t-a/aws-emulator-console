@@ -113,8 +113,12 @@ export function ResourceTable<T>({
       variant="full-page"
       items={pageItems}
       loading={loading}
-      loadingText="読み込み中"
+      loadingText={`${resourceName}を読み込み中`}
       selectionType="multi"
+      // セルにリンクやボタンがあるため、キーボードでセル間を移動できるようにする
+      enableKeyboardNavigation
+      renderAriaLive={({ firstIndex, lastIndex, totalItemsCount }) =>
+        `${totalItemsCount ?? 0} 件中 ${firstIndex}〜${lastIndex} 件目を表示`}
       wrapLines={preferences.wrapLines}
       stripedRows={preferences.stripedRows}
       ariaLabels={{
@@ -122,7 +126,8 @@ export function ResourceTable<T>({
         itemSelectionLabel: (_, item) => `${itemLabel(item)} を選択`,
         selectionGroupLabel: `${resourceName}の選択`,
       }}
-      columnDefinitions={columnDefinitions}
+      // 先頭列はリソースを識別する列なので、行見出しにする
+      columnDefinitions={columnDefinitions.map((column, index) => (index === 0 ? { isRowHeader: true, ...column } : column))}
       header={(
         <Header
           variant="awsui-h1-sticky"

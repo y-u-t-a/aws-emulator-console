@@ -4,6 +4,7 @@ import Icon from '@cloudscape-design/components/icon'
 import Link from '@cloudscape-design/components/link'
 import SpaceBetween from '@cloudscape-design/components/space-between'
 import type { S3Object } from '#shared/model/s3'
+import { RefreshButton } from '../../components/common/RefreshButton'
 import { ResourceTable } from '../../components/common/ResourceTable'
 import { FolderCreateButton } from '../../components/s3/FolderCreateButton'
 import { ObjectDeleteButton } from '../../components/s3/ObjectDeleteButton'
@@ -65,16 +66,18 @@ export function ObjectListPage() {
                 </span>
               ),
         },
-        { id: 'size', header: 'サイズ', cell: item => item.Type === 'folder' ? '' : formatSize(item.Size) },
-        { id: 'lastModified', header: '最終更新日時', cell: item => item.LastModified },
+        // 空の値はハイフンで示す
+        { id: 'size', header: 'サイズ', cell: item => item.Type === 'folder' ? '-' : formatSize(item.Size) },
+        { id: 'lastModified', header: '最終更新日時', cell: item => item.LastModified ?? '-' },
         {
           id: 'actions',
-          header: '',
+          header: '操作',
           cell: item => item.Type === 'file' && (
             <Button
-              variant="icon"
+              variant="inline-icon"
               iconName="download"
-              ariaLabel="ダウンロード"
+              // 行ごとに同じボタンが並ぶため、対象を含めて区別できる名前にする
+              ariaLabel={`${item.DisplayObjectName} をダウンロード`}
               href={downloadUrl(item)}
               download
             />
@@ -99,11 +102,9 @@ export function ObjectListPage() {
             direction="horizontal"
             size="xs"
           >
-            <Button
-              iconName="refresh"
-              ariaLabel="再読み込み"
+            <RefreshButton
               loading={loading}
-              onClick={reload}
+              onRefresh={reload}
             />
             <ObjectDeleteButton
               bucketName={bucketName}

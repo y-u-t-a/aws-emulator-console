@@ -2,6 +2,7 @@ import Button from '@cloudscape-design/components/button'
 import Link from '@cloudscape-design/components/link'
 import SpaceBetween from '@cloudscape-design/components/space-between'
 import type { SqsQueue } from '#shared/model/sqs'
+import { RefreshButton } from '../../components/common/RefreshButton'
 import { ResourceTable } from '../../components/common/ResourceTable'
 import { QueueDeleteButton } from '../../components/sqs/QueueDeleteButton'
 import { QueuePurgeButton } from '../../components/sqs/QueuePurgeButton'
@@ -61,11 +62,9 @@ export function QueueListPage() {
             direction="horizontal"
             size="xs"
           >
-            <Button
-              iconName="refresh"
-              ariaLabel="再読み込み"
+            <RefreshButton
               loading={loading}
-              onClick={reload}
+              onRefresh={reload}
             />
             <QueuePurgeButton
               queues={selectedItems}
