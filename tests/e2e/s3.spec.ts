@@ -38,6 +38,21 @@ test.describe('S3', () => {
     await createBucket(page, bucketName)
   })
 
+  test('通知は同じサービスの画面にだけ残る', async ({ page }) => {
+    await createBucket(page, bucketName)
+    const notification = page.getByText(`バケット「${bucketName}」を作成しました`)
+    await expect(notification).toBeVisible()
+
+    // 同じサービスの画面へ移っても残る
+    await navigateToBucket(page, bucketName)
+    await expect(notification).toBeVisible()
+
+    // 別のサービスの画面へ移ると消える
+    await page.getByRole('link', { name: 'SQS' }).first().click()
+    await expect(page).toHaveURL('/sqs')
+    await expect(notification).not.toBeVisible()
+  })
+
   test('フォルダ作成', async ({ page }) => {
     await createBucket(page, bucketName)
     await navigateToBucket(page, bucketName)

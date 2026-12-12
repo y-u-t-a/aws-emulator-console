@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import { useLocation } from 'react-router'
 import Flashbar, { type FlashbarProps } from '@cloudscape-design/components/flashbar'
 
 type Notification = {
@@ -14,11 +15,28 @@ type NotificationsContextValue = {
 
 const NotificationsContext = createContext<NotificationsContextValue | null>(null)
 
+// 通知を出した画面のサービス。通知を残すかの判定に使う
+type NotificationItem = FlashbarProps.MessageDefinition & { service: string }
+
 let nextId = 0
 
-// Cloudscape の Flashbar のガイドラインに従い、通知は利用者が閉じるまで残す
+// URL の先頭のセグメント（s3・sqs・dynamodb、ホームは空文字）をサービスとみなす
+function serviceOf(pathname: string) {
+  return pathname.split('/')[1] ?? ''
+}
+
+// Cloudscape の Flashbar のガイドラインに従い、通知は利用者が閉じるまで同じサービスの画面に残す。
+// 関係のない画面（別のサービスやホーム）へ移ったら、前の画面の通知は消す
 export function NotificationsProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<FlashbarProps.MessageDefinition[]>([])
+  const service = serviceOf(useLocation().pathname)
+  const [items, setItems] = useState<NotificationItem[]>([])
+  const [prevService, setPrevService] = useState(service)
+
+  // サービスが変わった描画で、ほかのサービスの通知を取り除く
+  if (service !== prevService) {
+    setPrevService(service)
+    setItems(prev => prev.filter(item => item.service === service))
+  }
 
   const dismiss = useCallback((id: string) => {
     setItems(prev => prev.filter(item => item.id !== id))
@@ -29,6 +47,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     setItems(prev => [
       {
         id,
+        service,
         ...notification,
         // あとから追加した通知は自動では読み上げられないため、ariaRole で支援技術に伝える
         ariaRole: notification.type === 'error' ? 'alert' : 'status',
@@ -38,7 +57,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       },
       ...prev,
     ])
-  }, [dismiss])
+  }, [dismiss, service])
 
   const value = useMemo(() => ({ items, notify }), [items, notify])
 
