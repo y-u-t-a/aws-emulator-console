@@ -1,13 +1,16 @@
 <template>
   <div class="grid grid-cols-2 gap-6">
-    <NuxtLink to="/s3">
-      <UPageCard title="S3" />
-    </NuxtLink>
-    <NuxtLink to="/sqs">
-      <UPageCard title="SQS" />
-    </NuxtLink>
-    <NuxtLink to="/dynamodb">
-      <UPageCard title="DynamoDB" />
-    </NuxtLink>
+    <UPageCard
+      title="S3"
+      to="/s3"
+    />
+    <UPageCard
+      title="SQS"
+      to="/sqs"
+    />
+    <UPageCard
+      title="DynamoDB"
+      to="/dynamodb"
+    />
   </div>
 </template>

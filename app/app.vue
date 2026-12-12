@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import type { NavigationMenuItem } from '@nuxt/ui'
+import { ja } from '@nuxt/ui/locale'
 
 useHead({
+  htmlAttrs: { lang: 'ja' },
   meta: [
     { name: 'viewport', content: 'width=device-width, initial-scale=1' },
   ],
@@ -27,17 +29,12 @@ const serviceItems: NavigationMenuItem[] = [
 </script>
 
 <template>
-  <UApp>
+  <UApp :locale="ja">
     <UHeader
+      :title="title"
       mode="slideover"
       :ui="{ left: 'lg:flex-none', right: 'lg:flex-none', center: 'mr-auto' }"
     >
-      <template #left>
-        <RouterLink to="/">
-          AWS Emulator
-        </RouterLink>
-      </template>
-
       <template #default>
         <UNavigationMenu :items="serviceItems" />
       </template>

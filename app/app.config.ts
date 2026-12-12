@@ -4,9 +4,6 @@ export default defineAppConfig({
       primary: 'orange',
       neutral: 'slate',
     },
-    form: {
-      base: 'disabled:opacity-40',
-    },
     button: {
       slots: {
         base: 'disabled:opacity-40',
@@ -19,7 +16,7 @@ export default defineAppConfig({
     },
     checkbox: {
       slots: {
-        base: 'ring-neutral',
+        base: 'ring-inverted',
       },
     },
   },
