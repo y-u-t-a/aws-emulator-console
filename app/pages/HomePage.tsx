@@ -18,10 +18,13 @@ export function HomePage() {
       <Cards
         items={services}
         trackBy="name"
+        // 狭い画面では 1 列にする
+        cardsPerRow={[{ cards: 1 }, { minWidth: 500, cards: 3 }]}
         cardDefinition={{
           header: item => (
             <Link
               href={item.href}
+              variant="primary"
               fontSize="heading-m"
               onFollow={follow}
             >
