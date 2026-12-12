@@ -131,10 +131,11 @@ function onDeleted() {
         >
           前へ
         </UButton>
-        <span class="text-sm text-neutral-500">
+        <span class="text-sm text-muted">
           {{ currentPage + 1 }} / {{ totalPages }}{{ hasNextPage ? '+' : '' }} ページ
         </span>
         <UButton
+          trailing-icon="i-lucide-chevron-right"
           color="neutral"
           variant="outline"
           :disabled="!hasNextPage"
@@ -142,9 +143,6 @@ function onDeleted() {
           @click="nextPage"
         >
           次へ
-          <template #trailing>
-            <UIcon name="i-lucide-chevron-right" />
-          </template>
         </UButton>
       </div>
     </template>

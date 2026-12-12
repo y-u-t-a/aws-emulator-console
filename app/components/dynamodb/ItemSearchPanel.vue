@@ -14,27 +14,27 @@ const sortKeyName = computed(() =>
 )
 const keySchema = computed(() => props.table?.KeySchema ?? [])
 
-type Tab = 'scan' | 'query'
-const activeTab = ref<Tab>('scan')
+const tabItems = [
+  { label: 'Scan', slot: 'scan' as const },
+  { label: 'Query', slot: 'query' as const },
+]
 </script>
 
 <template>
-  <div>
-    <UTabs
-      v-model="activeTab"
-      :items="[{ label: 'Scan', value: 'scan' }, { label: 'Query', value: 'query' }]"
-    />
-    <DynamodbItemScanPanel
-      v-if="activeTab === 'scan'"
-      :table-name="tableName"
-      :key-schema="keySchema"
-    />
-    <DynamodbItemQueryPanel
-      v-else
-      :table-name="tableName"
-      :partition-key-name="partitionKeyName"
-      :sort-key-name="sortKeyName"
-      :key-schema="keySchema"
-    />
-  </div>
+  <UTabs :items="tabItems">
+    <template #scan>
+      <DynamodbItemScanPanel
+        :table-name="tableName"
+        :key-schema="keySchema"
+      />
+    </template>
+    <template #query>
+      <DynamodbItemQueryPanel
+        :table-name="tableName"
+        :partition-key-name="partitionKeyName"
+        :sort-key-name="sortKeyName"
+        :key-schema="keySchema"
+      />
+    </template>
+  </UTabs>
 </template>

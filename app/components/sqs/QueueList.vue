@@ -30,12 +30,18 @@ const columns: TableColumn<SqsQueue>[] = [
     :data="queues ?? []"
     :columns="columns"
     :loading="loading"
-    :empty-state="{ icon: 'i-lucide-inbox', label: 'キューがありません' }"
   >
+    <template #empty>
+      <UEmpty
+        icon="i-lucide-inbox"
+        title="キューがありません"
+        variant="naked"
+      />
+    </template>
     <template #Name-cell="{ row }">
-      <RouterLink :to="{ name: 'sqs-queueName', params: { queueName: row.original.Name } }">
+      <ULink :to="{ name: 'sqs-queueName', params: { queueName: row.original.Name } }">
         {{ row.original.Name }}
-      </RouterLink>
+      </ULink>
     </template>
     <template #Type-cell="{ row }">
       <UBadge

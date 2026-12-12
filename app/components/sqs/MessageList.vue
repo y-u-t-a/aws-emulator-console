@@ -12,10 +12,8 @@ const emits = defineEmits<{
 
 const messages = defineModel<SqsMessage[]>('messages', { required: true })
 const toast = useToast()
-const deletingId = ref<string | null>(null)
 
 async function deleteOne(message: SqsMessage) {
-  deletingId.value = message.MessageId
   try {
     await $fetch(`/api/sqs/${props.queueName}/messages`, {
       method: 'DELETE',
@@ -30,8 +28,6 @@ async function deleteOne(message: SqsMessage) {
       description: e instanceof Error ? e.message : undefined,
       color: 'error',
     })
-  } finally {
-    deletingId.value = null
   }
 }
 </script>
@@ -41,12 +37,11 @@ async function deleteOne(message: SqsMessage) {
     <h2 class="text-lg font-semibold mb-2">
       受信したメッセージ
     </h2>
-    <p
+    <UEmpty
       v-if="messages.length === 0"
-      class="text-sm"
-    >
-      「メッセージ受信」を押すと、ここに最大10件まで表示されます。受信後は可視性タイムアウト中、他のクライアントから見えなくなります。
-    </p>
+      icon="i-lucide-inbox"
+      description="「メッセージ受信」を押すと、ここに最大10件まで表示されます。受信後は可視性タイムアウト中、他のクライアントから見えなくなります。"
+    />
     <ul
       v-else
       class="flex flex-col gap-3"
@@ -54,7 +49,7 @@ async function deleteOne(message: SqsMessage) {
       <li
         v-for="message in messages"
         :key="message.MessageId"
-        class="border border-neutral-200 dark:border-neutral-800 rounded-md p-3"
+        class="border border-default rounded-md p-3"
       >
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
           <div class="flex flex-wrap gap-3 text-xs">
@@ -68,13 +63,13 @@ async function deleteOne(message: SqsMessage) {
             color="error"
             variant="ghost"
             size="sm"
-            :loading="deletingId === message.MessageId"
+            loading-auto
             @click="deleteOne(message)"
           >
             削除
           </UButton>
         </div>
-        <pre class="text-sm whitespace-pre-wrap break-all bg-neutral-50 dark:bg-neutral-900 p-2 rounded">{{ message.Body }}</pre>
+        <pre class="text-sm whitespace-pre-wrap break-all bg-muted p-2 rounded">{{ message.Body }}</pre>
       </li>
     </ul>
   </div>

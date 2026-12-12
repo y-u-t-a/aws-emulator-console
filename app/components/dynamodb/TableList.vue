@@ -29,12 +29,18 @@ const columns: TableColumn<DynamoDbTable>[] = [
     :data="tables"
     :columns="columns"
     :loading="loading"
-    :empty-state="{ icon: 'i-lucide-database', label: 'テーブルがありません' }"
   >
+    <template #empty>
+      <UEmpty
+        icon="i-lucide-database"
+        title="テーブルがありません"
+        variant="naked"
+      />
+    </template>
     <template #Name-cell="{ row }">
-      <RouterLink :to="{ name: 'dynamodb-tableName', params: { tableName: row.original.Name } }">
+      <ULink :to="{ name: 'dynamodb-tableName', params: { tableName: row.original.Name } }">
         {{ row.original.Name }}
-      </RouterLink>
+      </ULink>
     </template>
     <template #Status-cell="{ row }">
       <UBadge

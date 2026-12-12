@@ -12,22 +12,24 @@ defineEmits<{
 </script>
 
 <template>
-  <div class="border border-neutral-200 dark:border-neutral-800 rounded-md p-4">
-    <div class="flex items-center justify-between mb-3">
-      <h2 class="text-lg font-semibold">
-        テーブル情報
-      </h2>
-      <UButton
-        icon="i-lucide-refresh-cw"
-        color="neutral"
-        variant="outline"
-        size="sm"
-        :loading="loading"
-        @click="$emit('refresh')"
-      >
-        再読み込み
-      </UButton>
-    </div>
+  <UCard>
+    <template #header>
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-semibold">
+          テーブル情報
+        </h2>
+        <UButton
+          icon="i-lucide-refresh-cw"
+          color="neutral"
+          variant="outline"
+          size="sm"
+          :loading="loading"
+          @click="$emit('refresh')"
+        >
+          再読み込み
+        </UButton>
+      </div>
+    </template>
     <dl
       v-if="table"
       class="grid grid-cols-2 gap-x-6 gap-y-2 text-sm"
@@ -78,7 +80,7 @@ defineEmits<{
             class="mb-1"
           >
             <span class="font-medium">{{ gsi.IndexName }}</span>
-            <span class="ml-2 text-neutral-500">({{ gsi.ItemCount.toLocaleString() }} items)</span>
+            <span class="ml-2 text-muted">({{ gsi.ItemCount.toLocaleString() }} items)</span>
             <span
               v-for="key in gsi.KeySchema"
               :key="key.AttributeName"
@@ -96,5 +98,5 @@ defineEmits<{
         </dd>
       </template>
     </dl>
-  </div>
+  </UCard>
 </template>

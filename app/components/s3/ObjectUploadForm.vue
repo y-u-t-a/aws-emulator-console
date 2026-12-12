@@ -12,49 +12,20 @@ const toast = useToast()
 
 const isOpen = ref(false)
 const submitting = ref(false)
-const isDragging = ref(false)
 const files = ref<File[]>([])
-const inputRef = useTemplateRef<HTMLInputElement>('input')
 
 function openForm() {
   files.value = []
   isOpen.value = true
 }
 
-function addFiles(list: FileList | File[] | null | undefined) {
-  if (!list) return
-  const incoming = Array.from(list)
-  if (incoming.length === 0) return
-  const existing = new Set(files.value.map(f => f.name))
-  for (const f of incoming) {
-    if (!existing.has(f.name)) {
-      files.value.push(f)
-      existing.add(f.name)
-    }
-  }
-}
-
-function onSelect(event: Event) {
-  const target = event.target as HTMLInputElement
-  addFiles(target.files)
-  target.value = ''
-}
-
-function onDrop(event: DragEvent) {
-  isDragging.value = false
-  addFiles(event.dataTransfer?.files)
-}
-
-function onDragOver() {
-  isDragging.value = true
-}
-
-function onDragLeave() {
-  isDragging.value = false
-}
-
-function removeFile(index: number) {
-  files.value.splice(index, 1)
+function setFiles(list: File[] | null | undefined) {
+  const names = new Set<string>()
+  files.value = (list ?? []).filter((file) => {
+    if (names.has(file.name)) return false
+    names.add(file.name)
+    return true
+  })
 }
 
 async function submitUpload() {
@@ -113,89 +84,50 @@ async function submitUpload() {
   <UModal
     v-model:open="isOpen"
     title="ファイルアップロード"
+    :description="`アップロード先: ${bucketName}/${prefix}`"
+    :ui="{ footer: 'justify-end' }"
   >
     <template #body>
-      <p class="mb-3 text-sm">
-        アップロード先: {{ bucketName }}/{{ prefix }}
-      </p>
-      <div
-        class="flex flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed p-8 transition-colors"
-        :class="isDragging ? 'border-primary bg-primary-50 dark:bg-primary-950' : 'border-neutral-300 dark:border-neutral-700'"
-        @dragover.prevent="onDragOver"
-        @dragenter.prevent="onDragOver"
-        @dragleave.prevent="onDragLeave"
-        @drop.prevent="onDrop"
+      <UFileUpload
+        :model-value="files"
+        multiple
+        layout="list"
+        icon="i-lucide-cloud-upload"
+        label="ここにファイルをドラッグ＆ドロップ"
+        :interactive="false"
+        :disabled="submitting"
+        :file-delete="{ disabled: submitting }"
+        @update:model-value="setFiles"
       >
-        <UIcon
-          name="i-lucide-upload-cloud"
-          class="size-10 text-neutral-400"
-        />
-        <p class="text-sm">
-          ここにファイルをドラッグ＆ドロップ
-        </p>
-        <input
-          ref="input"
-          type="file"
-          multiple
-          class="hidden"
-          @change="onSelect"
-        >
-        <UButton
-          type="button"
-          color="neutral"
-          variant="outline"
-          @click="inputRef?.click()"
-        >
-          ファイルを選択
-        </UButton>
-      </div>
-      <ul
-        v-if="files.length > 0"
-        class="mt-4 max-h-48 overflow-y-auto rounded border border-neutral-200 dark:border-neutral-800"
-      >
-        <li
-          v-for="(file, index) in files"
-          :key="file.name"
-          class="flex items-center justify-between gap-2 border-b border-neutral-200 px-3 py-2 last:border-b-0 dark:border-neutral-800"
-        >
-          <div class="flex min-w-0 items-center gap-2">
-            <UIcon
-              name="i-lucide-file"
-              class="shrink-0"
-            />
-            <span class="truncate text-sm">{{ file.name }}</span>
-            <span class="shrink-0 text-xs">{{ formatSize(file.size) }}</span>
-          </div>
+        <template #actions="{ open }">
           <UButton
-            icon="i-lucide-x"
             color="neutral"
-            variant="ghost"
-            size="xs"
+            variant="outline"
             :disabled="submitting"
-            @click="removeFile(index)"
-          />
-        </li>
-      </ul>
-      <div class="mt-4 flex justify-end gap-2">
-        <UButton
-          type="button"
-          color="neutral"
-          variant="ghost"
-          :disabled="submitting"
-          @click="isOpen = false"
-        >
-          キャンセル
-        </UButton>
-        <UButton
-          type="button"
-          color="primary"
-          :loading="submitting"
-          :disabled="files.length === 0"
-          @click="submitUpload"
-        >
-          アップロード
-        </UButton>
-      </div>
+            @click="open()"
+          >
+            ファイルを選択
+          </UButton>
+        </template>
+      </UFileUpload>
+    </template>
+    <template #footer="{ close }">
+      <UButton
+        color="neutral"
+        variant="ghost"
+        :disabled="submitting"
+        @click="close"
+      >
+        キャンセル
+      </UButton>
+      <UButton
+        color="primary"
+        :loading="submitting"
+        :disabled="files.length === 0"
+        @click="submitUpload"
+      >
+        アップロード
+      </UButton>
     </template>
   </UModal>
 </template>

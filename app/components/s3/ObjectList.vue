@@ -35,10 +35,16 @@ const downloadUrl = (object: S3Object) => {
     :data="objects"
     :columns="columns"
     :loading="loading"
-    :empty-state="{ icon: 'i-lucide-file', label: 'オブジェクトがありません' }"
   >
+    <template #empty>
+      <UEmpty
+        icon="i-lucide-file"
+        title="オブジェクトがありません"
+        variant="naked"
+      />
+    </template>
     <template #DisplayObjectName-cell="{ row }">
-      <RouterLink
+      <ULink
         v-if="row.original.Type === 'folder'"
         :to="{
           name: 's3-bucketName-objectKeys',
@@ -51,7 +57,7 @@ const downloadUrl = (object: S3Object) => {
       >
         <UIcon name="i-lucide-folder" />
         {{ row.original.DisplayObjectName }}/
-      </RouterLink>
+      </ULink>
       <span
         v-else
         class="flex items-center gap-2"

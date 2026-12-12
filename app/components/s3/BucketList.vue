@@ -26,12 +26,18 @@ const columns: TableColumn<S3Bucket>[] = [
     :data="buckets ?? []"
     :columns="columns"
     :loading="loading"
-    :empty-state="{ icon: 'i-lucide-database', label: 'バケットがありません' }"
   >
+    <template #empty>
+      <UEmpty
+        icon="i-lucide-database"
+        title="バケットがありません"
+        variant="naked"
+      />
+    </template>
     <template #Name-cell="{ row }">
-      <RouterLink :to="{ name: 's3-bucketName-objectKeys', params: { bucketName: row.original.Name, objectKeys: [] } }">
+      <ULink :to="{ name: 's3-bucketName-objectKeys', params: { bucketName: row.original.Name, objectKeys: [] } }">
         {{ row.original.Name }}
-      </RouterLink>
+      </ULink>
     </template>
   </UTable>
 </template>

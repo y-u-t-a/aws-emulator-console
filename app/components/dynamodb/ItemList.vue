@@ -41,7 +41,14 @@ const columns = computed<TableColumn<DynamoDbItem>[]>(() => {
     :data="items"
     :columns="columns"
     :loading="loading"
-    :empty-state="{ icon: 'i-lucide-inbox', label: 'アイテムがありません' }"
     class="mt-4"
-  />
+  >
+    <template #empty>
+      <UEmpty
+        icon="i-lucide-inbox"
+        title="アイテムがありません"
+        variant="naked"
+      />
+    </template>
+  </UTable>
 </template>

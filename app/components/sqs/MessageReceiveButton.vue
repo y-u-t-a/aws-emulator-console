@@ -10,11 +10,9 @@ const emits = defineEmits<{
 }>()
 
 const toast = useToast()
-const submitting = ref(false)
 const maxNumberOfMessages = ref(10)
 
 async function receive() {
-  submitting.value = true
   try {
     const response = await $fetch<SqsMessage[]>(`/api/sqs/${props.queueName}/messages`, {
       method: 'PUT',
@@ -32,8 +30,6 @@ async function receive() {
       description: e instanceof Error ? e.message : undefined,
       color: 'error',
     })
-  } finally {
-    submitting.value = false
   }
 }
 </script>
@@ -44,13 +40,14 @@ async function receive() {
       icon="i-lucide-inbox"
       color="primary"
       variant="outline"
-      :loading="submitting"
+      loading-auto
       @click="receive"
     >
       メッセージ受信
     </UButton>
     <UInputNumber
       v-model="maxNumberOfMessages"
+      aria-label="最大受信件数"
       :min="1"
       :max="10"
       class="w-24"

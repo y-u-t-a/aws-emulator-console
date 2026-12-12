@@ -12,30 +12,32 @@ defineEmits<{
 </script>
 
 <template>
-  <div class="border border-neutral-200 dark:border-neutral-800 rounded-md p-4">
-    <div class="flex items-center justify-between mb-3">
-      <h2 class="text-lg font-semibold">
-        キュー情報
-      </h2>
-      <div class="flex gap-2">
-        <SqsQueueEditForm
-          v-if="queue"
-          :queue-name="queue.Name"
-          :visibility-timeout="queue.VisibilityTimeout"
-          @updated="$emit('refresh')"
-        />
-        <UButton
-          icon="i-lucide-refresh-cw"
-          color="neutral"
-          variant="outline"
-          size="sm"
-          :loading="loading"
-          @click="$emit('refresh')"
-        >
-          再読み込み
-        </UButton>
+  <UCard>
+    <template #header>
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-semibold">
+          キュー情報
+        </h2>
+        <div class="flex gap-2">
+          <SqsQueueEditForm
+            v-if="queue"
+            :queue-name="queue.Name"
+            :visibility-timeout="queue.VisibilityTimeout"
+            @updated="$emit('refresh')"
+          />
+          <UButton
+            icon="i-lucide-refresh-cw"
+            color="neutral"
+            variant="outline"
+            size="sm"
+            :loading="loading"
+            @click="$emit('refresh')"
+          >
+            再読み込み
+          </UButton>
+        </div>
       </div>
-    </div>
+    </template>
     <dl
       v-if="queue"
       class="grid grid-cols-2 gap-x-6 gap-y-2 text-sm"
@@ -80,5 +82,5 @@ defineEmits<{
         <dd>{{ queue.ContentBasedDeduplication ? '有効' : '無効' }}</dd>
       </template>
     </dl>
-  </div>
+  </UCard>
 </template>
