@@ -85,7 +85,7 @@ export function ObjectUploadButton({ variant, bucketName, prefix, onUploaded }: 
       </Button>
       <FormModal
         visible={visible}
-        header="ファイルアップロード"
+        header="ファイルをアップロード"
         description={`アップロード先: ${bucketName}/${prefix}`}
         submitText="アップロード"
         submitting={submitting}

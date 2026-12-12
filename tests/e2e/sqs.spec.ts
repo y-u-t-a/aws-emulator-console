@@ -32,12 +32,12 @@ test.describe('SQS', () => {
     await createQueue(page, queueName)
     await navigateToQueue(page, queueName)
 
-    await page.getByRole('button', { name: 'メッセージ送信' }).click()
+    await page.getByRole('button', { name: 'メッセージを送信' }).click()
     const dialog = page.getByRole('dialog')
     await dialog.getByRole('textbox', { name: 'メッセージ本文' }).fill(messageBody)
-    await dialog.getByRole('button', { name: '送信' }).click()
+    await dialog.getByRole('button', { name: 'メッセージを送信' }).click()
 
-    await page.getByRole('button', { name: 'メッセージ受信' }).click()
+    await page.getByRole('button', { name: 'メッセージを受信' }).click()
 
     await expect(page.locator('pre').filter({ hasText: messageBody })).toBeVisible()
   })

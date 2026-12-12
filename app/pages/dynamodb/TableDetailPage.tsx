@@ -36,7 +36,7 @@ export function TableDetailPage() {
               href={dynamoDbItemCreatePath(tableName)}
               onFollow={follow}
             >
-              アイテム作成
+              アイテムを作成
             </Button>
           )}
         >

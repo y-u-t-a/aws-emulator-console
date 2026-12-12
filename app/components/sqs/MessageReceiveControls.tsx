@@ -58,7 +58,7 @@ export function MessageReceiveControls({ queueName, onReceived }: Props) {
         loading={receiving}
         onClick={receive}
       >
-        メッセージ受信
+        メッセージを受信
       </Button>
     </SpaceBetween>
   )

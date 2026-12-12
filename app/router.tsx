@@ -88,7 +88,7 @@ export const router = createBrowserRouter([
                 path: 'items/new',
                 element: <ItemCreatePage />,
                 handle: {
-                  breadcrumb: ({ tableName = '' }) => ({ text: 'アイテム作成', href: dynamoDbItemCreatePath(tableName) }),
+                  breadcrumb: ({ tableName = '' }) => ({ text: 'アイテムを作成', href: dynamoDbItemCreatePath(tableName) }),
                 } satisfies RouteHandle,
               },
             ],

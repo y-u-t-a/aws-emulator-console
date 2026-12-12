@@ -52,12 +52,12 @@ export function FolderCreateButton({ bucketName, prefix, onCreated }: Props) {
         iconName="folder"
         onClick={open}
       >
-        フォルダ作成
+        フォルダを作成
       </Button>
       <FormModal
         visible={visible}
-        header="フォルダ作成"
-        submitText="作成"
+        header="フォルダを作成"
+        submitText="フォルダを作成"
         submitting={submitting}
         onDismiss={() => setVisible(false)}
         onSubmit={submit}

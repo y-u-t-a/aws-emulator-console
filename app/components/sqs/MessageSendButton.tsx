@@ -64,12 +64,12 @@ export function MessageSendButton({ queueName, fifo, contentBasedDeduplication, 
         iconName="send"
         onClick={open}
       >
-        メッセージ送信
+        メッセージを送信
       </Button>
       <FormModal
         visible={visible}
-        header="メッセージ送信"
-        submitText="送信"
+        header="メッセージを送信"
+        submitText="メッセージを送信"
         submitting={submitting}
         onDismiss={() => setVisible(false)}
         onSubmit={submit}

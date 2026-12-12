@@ -48,12 +48,12 @@ export function QueueEditButton({ queueName, visibilityTimeout, onUpdated }: Pro
         iconName="settings"
         onClick={open}
       >
-        設定変更
+        編集
       </Button>
       <FormModal
         visible={visible}
-        header="SQSキュー設定変更"
-        submitText="更新"
+        header="キューの設定を編集"
+        submitText="変更を保存"
         submitting={submitting}
         onDismiss={() => setVisible(false)}
         onSubmit={submit}

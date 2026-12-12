@@ -94,9 +94,9 @@ function ItemCreateForm({ tableName, table }: { tableName: string, table: Dynamo
 
   return (
     <CreatePageForm
-      title="アイテム作成"
+      title="アイテムを作成"
       cancelHref={dynamoDbTablePath(tableName)}
-      submitText="作成"
+      submitText="アイテムを作成"
       submitting={submitting}
       errorText={errorText}
       onSubmit={submit}
@@ -105,7 +105,7 @@ function ItemCreateForm({ tableName, table }: { tableName: string, table: Dynamo
         <Container header={<Header variant="h2">フィールド</Header>}>
           <AttributeEditor
             items={fields}
-            addButtonText="フィールド追加"
+            addButtonText="フィールドを追加"
             removeButtonText="削除"
             removeButtonAriaLabel={field => `${field.key || 'フィールド'} を削除`}
             isItemRemovable={field => !keyNames.has(field.key)}
@@ -176,7 +176,7 @@ export function ItemCreatePage() {
 
   // キー属性の初期行を作るため、テーブル情報の取得を待ってからフォームを表示する
   if (!table) {
-    return <ContentLayout header={<Header variant="h1">アイテム作成</Header>} />
+    return <ContentLayout header={<Header variant="h1">アイテムを作成</Header>} />
   }
 
   return (

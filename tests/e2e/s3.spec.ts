@@ -5,10 +5,10 @@ import { join } from 'node:path'
 
 // 一覧が空のときは、空の状態にも同じ文言のボタンが表示される
 async function createBucket(page: Page, bucketName: string) {
-  await page.getByRole('button', { name: 'バケット作成' }).first().click()
+  await page.getByRole('button', { name: 'バケットを作成' }).first().click()
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('textbox', { name: 'バケット名' }).fill(bucketName)
-  await dialog.getByRole('button', { name: '作成' }).click()
+  await dialog.getByRole('button', { name: 'バケットを作成' }).click()
   await expect(page.getByRole('link', { name: bucketName })).toBeVisible()
 }
 
@@ -42,10 +42,10 @@ test.describe('S3', () => {
     await createBucket(page, bucketName)
     await navigateToBucket(page, bucketName)
 
-    await page.getByRole('button', { name: 'フォルダ作成' }).click()
+    await page.getByRole('button', { name: 'フォルダを作成' }).click()
     const dialog = page.getByRole('dialog')
     await dialog.getByRole('textbox', { name: 'フォルダ名' }).fill(folderName)
-    await dialog.getByRole('button', { name: '作成' }).click()
+    await dialog.getByRole('button', { name: 'フォルダを作成' }).click()
 
     await expect(page.getByRole('link', { name: `${folderName}/` })).toBeVisible()
   })

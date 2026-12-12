@@ -51,12 +51,12 @@ export function BucketCreateButton({ variant, onCreated }: Props) {
         variant={variant}
         onClick={open}
       >
-        バケット作成
+        バケットを作成
       </Button>
       <FormModal
         visible={visible}
-        header="S3バケット作成"
-        submitText="作成"
+        header="バケットを作成"
+        submitText="バケットを作成"
         submitting={submitting}
         onDismiss={() => setVisible(false)}
         onSubmit={submit}

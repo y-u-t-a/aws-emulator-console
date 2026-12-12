@@ -57,7 +57,7 @@ export function MessageList({ queueName, messages, onMessagesChange, onDeleted, 
               textAlign="center"
               color="text-body-secondary"
             >
-              「メッセージ受信」を押すと、ここに最大10件まで表示されます。受信後は可視性タイムアウト中、他のクライアントから見えなくなります。
+              「メッセージを受信」を押すと、ここに最大10件まで表示されます。受信後は可視性タイムアウト中、他のクライアントから見えなくなります。
             </Box>
           )
         : (

@@ -16,10 +16,10 @@ async function createTable(page: Page, tableName: string, pk: string) {
 }
 
 async function createItem(page: Page, tableName: string, key: string, value: string) {
-  await page.getByRole('link', { name: 'アイテム作成' }).first().click()
+  await page.getByRole('link', { name: 'アイテムを作成' }).first().click()
   await expect(page).toHaveURL(`/dynamodb/tables/${tableName}/items/new`)
   await page.locator(`[name="${key}"]`).fill(value)
-  await page.getByRole('button', { name: '作成', exact: true }).click()
+  await page.getByRole('button', { name: 'アイテムを作成' }).click()
   await expect(page).toHaveURL(`/dynamodb/tables/${tableName}`)
 }
 

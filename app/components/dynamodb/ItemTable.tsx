@@ -57,7 +57,7 @@ export function ItemTable({ tableName, items, loading, error, keySchema, selecte
               href={dynamoDbItemCreatePath(tableName)}
               onFollow={follow}
             >
-              アイテム作成
+              アイテムを作成
             </Button>
           )}
           error={error}
