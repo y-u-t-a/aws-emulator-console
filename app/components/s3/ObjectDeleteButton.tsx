@@ -1,0 +1,42 @@
+import type { DeleteS3ObjectsApiRequest, S3Object } from '#shared/model/s3'
+import { apiFetch, errorMessage } from '../../utils/api'
+import { ConfirmActionButton } from '../common/ConfirmActionButton'
+import { useNotify } from '../common/Notifications'
+
+type Props = {
+  bucketName: string
+  objects: S3Object[]
+  onDeleted: () => void
+}
+
+export function ObjectDeleteButton({ bucketName, objects, onDeleted }: Props) {
+  const notify = useNotify()
+  const keys = objects.map(object => object.Key)
+
+  async function deleteObjects() {
+    try {
+      await apiFetch(`/api/s3/${encodeURIComponent(bucketName)}/objects`, {
+        method: 'DELETE',
+        body: { keys } satisfies DeleteS3ObjectsApiRequest,
+      })
+      notify({ type: 'success', header: 'オブジェクトを削除しました', content: keys.join(', ') })
+      onDeleted()
+      return true
+    } catch (e) {
+      notify({ type: 'error', header: 'オブジェクトの削除に失敗しました', content: errorMessage(e) })
+      return false
+    }
+  }
+
+  return (
+    <ConfirmActionButton
+      buttonText="オブジェクト削除"
+      header="S3オブジェクト削除"
+      description="以下のオブジェクトを削除します。フォルダの場合は配下のオブジェクトもすべて削除されます。よろしいですか？"
+      targets={keys}
+      confirmText="削除"
+      disabled={keys.length === 0}
+      onConfirm={deleteObjects}
+    />
+  )
+}

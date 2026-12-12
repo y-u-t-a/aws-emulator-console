@@ -1,23 +1,25 @@
+import { HTTPError, defineHandler } from 'nitro'
+import { getRouterParam, readValidatedBody } from 'nitro/h3'
 import * as v from 'valibot'
 import { deleteObjectByKey } from '#server/utils/s3'
 import { deleteS3ObjectsApiRequestSchema } from '#shared/schema/s3'
 
-export default defineEventHandler(async (event) => {
+export default defineHandler(async (event) => {
   const bucketName = getRouterParam(event, 'bucketName')
 
   if (!bucketName) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'バケット名を指定してください',
+    throw new HTTPError({
+      status: 400,
+      message: 'バケット名を指定してください',
     })
   }
 
   const result = await readValidatedBody(event, v.safeParser(deleteS3ObjectsApiRequestSchema))
 
   if (!result.success) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: result.issues[0]?.message ?? 'リクエストが不正です',
+    throw new HTTPError({
+      status: 400,
+      message: result.issues[0]?.message ?? 'リクエストが不正です',
     })
   }
 
@@ -36,9 +38,9 @@ export default defineEventHandler(async (event) => {
   }
 
   if (failures.length > 0) {
-    throw createError({
-      statusCode: 500,
-      statusMessage: failures.map(f => `${f.key}: ${f.message}`).join(', '),
+    throw new HTTPError({
+      status: 500,
+      message: failures.map(f => `${f.key}: ${f.message}`).join(', '),
     })
   }
 

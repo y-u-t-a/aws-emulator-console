@@ -16,7 +16,7 @@ export default defineConfig({
   globalSetup: './tests/e2e/global-setup.ts',
   globalTeardown: './tests/e2e/global-teardown.ts',
   webServer: {
-    command: `AWS_ENDPOINT=http://localhost:${E2E_PORT} npm run dev -- --port ${APP_PORT}`,
+    command: `AWS_ENDPOINT=http://localhost:${E2E_PORT} npm run dev -- --port ${APP_PORT} --bypass-lock`,
     url: `http://localhost:${APP_PORT}`,
     reuseExistingServer: false,
   },

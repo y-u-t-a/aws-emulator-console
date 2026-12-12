@@ -1,44 +1,40 @@
+import { HTTPError, defineHandler } from 'nitro'
+import { getRouterParam } from 'nitro/h3'
 import { uploadObject } from '#server/utils/s3'
 
-export default defineEventHandler(async (event) => {
+export default defineHandler(async (event) => {
   const bucketName = getRouterParam(event, 'bucketName')
 
   if (!bucketName) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'バケット名を指定してください',
+    throw new HTTPError({
+      status: 400,
+      message: 'バケット名を指定してください',
     })
   }
 
-  const parts = await readMultipartFormData(event)
-  if (!parts || parts.length === 0) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'アップロードするファイルが指定されていません',
-    })
-  }
+  const form = await event.req.formData()
 
-  const prefixPart = parts.find(p => p.name === 'prefix')
-  const prefix = prefixPart?.data ? prefixPart.data.toString('utf8') : ''
+  const prefixValue = form.get('prefix')
+  const prefix = typeof prefixValue === 'string' ? prefixValue : ''
   const normalizedPrefix = !prefix || prefix.endsWith('/') ? prefix : `${prefix}/`
 
-  const filePart = parts.find(p => p.name === 'file')
-  if (!filePart || !filePart.filename) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'アップロードするファイルが指定されていません',
+  const file = form.get('file')
+  if (!(file instanceof File) || !file.name) {
+    throw new HTTPError({
+      status: 400,
+      message: 'アップロードするファイルが指定されていません',
     })
   }
 
-  const key = `${normalizedPrefix}${filePart.filename}`
+  const key = `${normalizedPrefix}${file.name}`
 
   try {
-    await uploadObject(bucketName, key, filePart.data, filePart.type)
+    await uploadObject(bucketName, key, new Uint8Array(await file.arrayBuffer()), file.type || undefined)
     return { key }
   } catch (e) {
-    throw createError({
-      statusCode: 500,
-      statusMessage: e instanceof Error ? e.message : 'ファイルのアップロードに失敗しました',
+    throw new HTTPError({
+      status: 500,
+      message: e instanceof Error ? e.message : 'ファイルのアップロードに失敗しました',
     })
   }
 })

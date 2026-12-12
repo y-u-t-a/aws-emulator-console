@@ -159,6 +159,8 @@ export async function createFolder(bucket: string, prefix: string, folderName: s
     Bucket: bucket,
     Key: key,
     Body: '',
+    // SDK は空の Body に Content-Length を付けず、長さ不明のストリームとして警告を出すため明示する
+    ContentLength: 0,
   })
   await S3.send(command)
   return key

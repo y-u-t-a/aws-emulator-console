@@ -1,14 +1,16 @@
+import { HTTPError, defineHandler } from 'nitro'
+import { readValidatedBody } from 'nitro/h3'
 import * as v from 'valibot'
 import { createTable } from '#server/utils/dynamodb'
 import { createDynamoDbTableApiRequestSchema } from '#shared/schema/dynamodb'
 
-export default defineEventHandler(async (event) => {
+export default defineHandler(async (event) => {
   const result = await readValidatedBody(event, v.safeParser(createDynamoDbTableApiRequestSchema))
 
   if (!result.success) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: result.issues[0]?.message ?? 'リクエストが不正です',
+    throw new HTTPError({
+      status: 400,
+      message: result.issues[0]?.message ?? 'リクエストが不正です',
     })
   }
 
@@ -16,14 +18,14 @@ export default defineEventHandler(async (event) => {
     await createTable(result.output)
   } catch (e) {
     if (e instanceof Error && e.name === 'ResourceInUseException') {
-      throw createError({
-        statusCode: 409,
-        statusMessage: `テーブル ${result.output.name} はすでに存在します`,
+      throw new HTTPError({
+        status: 409,
+        message: `テーブル ${result.output.name} はすでに存在します`,
       })
     }
-    throw createError({
-      statusCode: 500,
-      statusMessage: e instanceof Error ? e.message : 'テーブルの作成に失敗しました',
+    throw new HTTPError({
+      status: 500,
+      message: e instanceof Error ? e.message : 'テーブルの作成に失敗しました',
     })
   }
 

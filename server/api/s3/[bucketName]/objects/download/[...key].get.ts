@@ -1,29 +1,31 @@
+import { HTTPError, defineHandler } from 'nitro'
+import { getRouterParam } from 'nitro/h3'
 import { downloadObject } from '#server/utils/s3'
 
-export default defineEventHandler(async (event) => {
+export default defineHandler(async (event) => {
   const bucketName = getRouterParam(event, 'bucketName')
   const rawKey = getRouterParam(event, 'key')
 
   if (!bucketName) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'バケット名を指定してください',
+    throw new HTTPError({
+      status: 400,
+      message: 'バケット名を指定してください',
     })
   }
 
   if (!rawKey) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'オブジェクトキーを指定してください',
+    throw new HTTPError({
+      status: 400,
+      message: 'オブジェクトキーを指定してください',
     })
   }
 
   const key = decodeURIComponent(rawKey)
 
   if (key.endsWith('/')) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'フォルダはダウンロードできません',
+    throw new HTTPError({
+      status: 400,
+      message: 'フォルダはダウンロードできません',
     })
   }
 
@@ -31,21 +33,20 @@ export default defineEventHandler(async (event) => {
     const { body, contentType, contentLength } = await downloadObject(bucketName, key)
     const filename = key.split('/').pop() || key
 
-    setHeader(event, 'Content-Type', contentType ?? 'application/octet-stream')
+    event.res.headers.set('Content-Type', contentType ?? 'application/octet-stream')
     if (contentLength !== undefined) {
-      setHeader(event, 'Content-Length', contentLength)
+      event.res.headers.set('Content-Length', String(contentLength))
     }
-    setHeader(
-      event,
+    event.res.headers.set(
       'Content-Disposition',
       `attachment; filename*=UTF-8''${encodeURIComponent(filename)}`,
     )
 
-    return sendStream(event, body)
+    return body
   } catch (e) {
-    throw createError({
-      statusCode: 500,
-      statusMessage: e instanceof Error ? e.message : 'ファイルのダウンロードに失敗しました',
+    throw new HTTPError({
+      status: 500,
+      message: e instanceof Error ? e.message : 'ファイルのダウンロードに失敗しました',
     })
   }
 })

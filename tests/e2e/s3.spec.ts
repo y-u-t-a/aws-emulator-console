@@ -5,13 +5,14 @@ import { join } from 'node:path'
 
 async function createBucket(page: Page, bucketName: string) {
   await page.getByRole('button', { name: 'バケット作成' }).click()
-  await page.getByRole('textbox').fill(bucketName)
-  await page.getByRole('button', { name: '作成' }).click()
-  await expect(page.getByRole('cell', { name: bucketName })).toBeVisible()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('textbox', { name: 'バケット名' }).fill(bucketName)
+  await dialog.getByRole('button', { name: '作成' }).click()
+  await expect(page.getByRole('link', { name: bucketName })).toBeVisible()
 }
 
 async function navigateToBucket(page: Page, bucketName: string) {
-  await page.getByRole('cell', { name: bucketName }).getByRole('link').click()
+  await page.getByRole('link', { name: bucketName }).click()
   await expect(page).toHaveURL(`/s3/${bucketName}`)
 }
 
@@ -35,10 +36,11 @@ test.describe('S3', () => {
     await navigateToBucket(page, bucketName)
 
     await page.getByRole('button', { name: 'フォルダ作成' }).click()
-    await page.getByRole('textbox').fill(folderName)
-    await page.getByRole('button', { name: '作成' }).click()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByRole('textbox', { name: 'フォルダ名' }).fill(folderName)
+    await dialog.getByRole('button', { name: '作成' }).click()
 
-    await expect(page.getByRole('cell', { name: `${folderName}/` })).toBeVisible()
+    await expect(page.getByRole('link', { name: `${folderName}/` })).toBeVisible()
   })
 
   test('ファイルアップロード', async ({ page }) => {
@@ -50,19 +52,20 @@ test.describe('S3', () => {
     await navigateToBucket(page, bucketName)
 
     await page.getByRole('button', { name: 'アップロード' }).click()
-    await page.locator('input[type="file"]').setInputFiles(filePath)
-    await page.getByRole('dialog').getByRole('button', { name: 'アップロード' }).click()
+    const dialog = page.getByRole('dialog')
+    await dialog.locator('input[type="file"]').setInputFiles(filePath)
+    await dialog.getByRole('button', { name: 'アップロード' }).click()
 
-    await expect(page.getByRole('cell', { name: fileName })).toBeVisible()
+    await expect(page.getByRole('cell', { name: fileName, exact: true })).toBeVisible()
   })
 
   test('バケット削除', async ({ page }) => {
     await createBucket(page, bucketName)
 
-    await page.getByRole('row', { name: bucketName }).getByRole('checkbox').check()
+    await page.getByRole('checkbox', { name: `${bucketName} を選択` }).check()
     await page.getByRole('button', { name: 'バケット削除' }).click()
     await page.getByRole('dialog').getByRole('button', { name: '削除' }).click()
 
-    await expect(page.getByRole('cell', { name: bucketName })).not.toBeVisible()
+    await expect(page.getByRole('link', { name: bucketName })).not.toBeVisible()
   })
 })

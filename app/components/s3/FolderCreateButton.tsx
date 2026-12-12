@@ -1,0 +1,80 @@
+import { useState } from 'react'
+import Button from '@cloudscape-design/components/button'
+import FormField from '@cloudscape-design/components/form-field'
+import Input from '@cloudscape-design/components/input'
+import { createS3FolderApiRequestSchema } from '#shared/schema/s3'
+import type { CreateS3FolderApiRequest } from '#shared/model/s3'
+import { useValibotForm } from '../../hooks/useValibotForm'
+import { apiFetch, errorMessage } from '../../utils/api'
+import { FormModal } from '../common/FormModal'
+import { useNotify } from '../common/Notifications'
+
+type Props = {
+  bucketName: string
+  prefix: string
+  onCreated: (folderName: string) => void
+}
+
+export function FolderCreateButton({ bucketName, prefix, onCreated }: Props) {
+  const notify = useNotify()
+  const [visible, setVisible] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const { values, setField, errors, reset, handleSubmit } = useValibotForm(
+    createS3FolderApiRequestSchema,
+    { bucketName, prefix, folderName: '' },
+  )
+
+  function open() {
+    reset({ bucketName, prefix, folderName: '' })
+    setVisible(true)
+  }
+
+  const submit = handleSubmit(async ({ folderName }) => {
+    setSubmitting(true)
+    try {
+      await apiFetch(`/api/s3/${encodeURIComponent(bucketName)}/folders`, {
+        method: 'POST',
+        body: { bucketName, prefix, folderName } satisfies CreateS3FolderApiRequest,
+      })
+      notify({ type: 'success', header: 'フォルダを作成しました', content: folderName })
+      setVisible(false)
+      onCreated(folderName)
+    } catch (e) {
+      notify({ type: 'error', header: 'フォルダの作成に失敗しました', content: errorMessage(e) })
+    } finally {
+      setSubmitting(false)
+    }
+  })
+
+  return (
+    <>
+      <Button
+        iconName="folder"
+        onClick={open}
+      >
+        フォルダ作成
+      </Button>
+      <FormModal
+        visible={visible}
+        header="フォルダ作成"
+        submitText="作成"
+        submitting={submitting}
+        onDismiss={() => setVisible(false)}
+        onSubmit={submit}
+      >
+        <FormField
+          label="フォルダ名"
+          constraintText="255文字以内、 &quot;/&quot; は含められません"
+          errorText={errors.folderName}
+        >
+          <Input
+            value={values.folderName}
+            placeholder="my-folder"
+            autoFocus
+            onChange={({ detail }) => setField('folderName', detail.value)}
+          />
+        </FormField>
+      </FormModal>
+    </>
+  )
+}

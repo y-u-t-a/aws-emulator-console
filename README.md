@@ -4,9 +4,9 @@ AWSエミュレーターをブラウザで操作する UI アプリケーショ�
 
 ## 技術スタック
 
-- [Nuxt 4](https://nuxt.com/) + [Vue 3](https://vuejs.org/)
-- [Nuxt UI](https://ui.nuxt.com/)
-- [Tailwind CSS](https://tailwindcss.com/)
+- [React 19](https://react.dev/) + [React Router 8](https://reactrouter.com/)
+- [Cloudscape Design System](https://cloudscape.design/)
+- [Vite](https://vite.dev/) + [Nitro 3](https://nitro.build/)（`nitro/vite` プラグインでフロントエンドと API を 1 つの開発サーバーで動かす）
 
 ## セットアップ
 
@@ -50,6 +50,6 @@ npm run preview
 
 | ディレクトリ | 役割 |
 |---|---|
-| [app/](app/) | フロントエンド（Vue コンポーネント、ページ） |
-| [server/](server/) | バックエンド（Nuxt サーバールート、API） |
+| [app/](app/) | フロントエンド（React コンポーネント、ページ） |
+| [server/](server/) | バックエンド（Nitro サーバールート、API） |
 | [shared/](shared/) | クライアント・サーバー共通の型定義 |

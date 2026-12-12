@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## プロジェクト概要
 
-AWS S3 エミュレーター（Floci）向けのコンソール UI アプリケーション。Nuxt 4 + Vue 3 のフルスタック構成で、ローカルの S3 エミュレーターを操作するための Web UI を提供する。
+AWS S3 エミュレーター（Floci）向けのコンソール UI アプリケーション。React + Cloudscape のフロントエンドと Nitro 3 のバックエンドを Vite で 1 つにまとめた構成で、ローカルの S3 エミュレーターを操作するための Web UI を提供する。
 
 ## コマンド
 
@@ -42,20 +42,27 @@ E2E テストの実行には Floci のコンテナが必須。起動していな
 
 | ディレクトリ | 役割 |
 |---|---|
-| [app/](app/) | フロントエンド（Vue コンポーネント、ページ） |
-| [server/](server/) | バックエンド（Nuxt サーバールート、API） |
+| [app/](app/) | フロントエンド（React コンポーネント、ページ） |
+| [server/](server/) | バックエンド（Nitro サーバールート、API） |
 | [shared/](shared/) | クライアント・サーバー共通の型定義 |
 
 ### フロントエンド（`app/`）
 
-- [app/pages/](app/pages/) に Vue ファイルを置くとファイルベースルーティングとして自動登録される（Typed Pages 有効）
-- [app/app.config.ts](app/app.config.ts) でテーマカラーを設定（primary: orange, neutral: slate）
-- Nuxt UI コンポーネント（`<UHeader>`, `<UApp>` 等）を使用
+- [index.html](index.html) が SPA の入口で、[app/main.tsx](app/main.tsx) を読み込む。Nitro がこの HTML を API 以外のすべてのパスに返す
+- ルーティングは [app/router.tsx](app/router.tsx) に React Router（data mode）で定義する。ページを追加したらここに登録する
+  - パンくずリストは各ルートの `handle.breadcrumb` から [app/components/common/AppShell.tsx](app/components/common/AppShell.tsx) が組み立てる
+- UI は Cloudscape のコンポーネントを `@cloudscape-design/components/<name>` から個別にインポートして使う
+  - Cloudscape のリンク系コンポーネント（`Link`, `BreadcrumbGroup`, `SideNavigation` など）には [useFollow](app/hooks/useFollow.ts) の戻り値を `onFollow` に渡し、ページ遷移を React Router に任せる
+  - 操作結果の通知は [useNotify](app/components/common/Notifications.tsx) で Flashbar に出す
+- API の呼び出しは [app/utils/api.ts](app/utils/api.ts) の `apiFetch`、一覧などの取得は [useFetch](app/hooks/useFetch.ts) を使う
+- フォームの検証は [useValibotForm](app/hooks/useValibotForm.ts) に `shared/schema` のスキーマを渡して行う
 
 ### バックエンド（`server/`）
 
 - [server/api/](server/api/) のファイルが `/api/*` エンドポイントとして公開される
   - ファイル名の規則: `<name>.<method>.ts`（例: `buckets.get.ts` → `GET /api/s3/buckets`）
+- Nitro 3（h3 v2）には auto-import がないため、`defineHandler`・`HTTPError` は `nitro` から、`getRouterParam`・`readValidatedBody` などは `nitro/h3` から明示的にインポートする
+  - エラーは `throw new HTTPError({ status, message })` で返す。`statusText` には ASCII 以外を入れられないため、日本語のメッセージは `message` に入れる
 - [server/utils/aws-sdk-client.ts](server/utils/aws-sdk-client.ts) に S3Client のシングルトンインスタンスがある
   - エンドポイント: `http://localhost:4566`（Floci エミュレーター）
   - リージョン: `us-east-1`、ダミー認証情報を使用
@@ -64,7 +71,7 @@ E2E テストの実行には Floci のコンテナが必須。起動していな
 ### 共通型定義（`shared/`）
 
 - [shared/model/s3.ts](shared/model/s3.ts) に `S3Bucket`, `S3Object` 等の型を定義
-- フロントエンドからは `#shared` エイリアスでインポートする（`import type { S3Bucket } from '#shared/model/s3'`）
+- `#shared`・`#server` エイリアスは [package.json](package.json) の `imports` で定義している（`import type { S3Bucket } from '#shared/model/s3'`）
 
 ### 外部サービス
 

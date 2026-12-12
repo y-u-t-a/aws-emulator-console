@@ -1,0 +1,25 @@
+import FormField from '@cloudscape-design/components/form-field'
+import Input from '@cloudscape-design/components/input'
+
+type Props = {
+  value: number
+  errorText?: string
+  onChange: (value: number) => void
+}
+
+export function VisibilityTimeoutField({ value, errorText, onChange }: Props) {
+  return (
+    <FormField
+      label="可視性タイムアウト（秒）"
+      constraintText="0〜43200秒（12時間）"
+      errorText={errorText}
+    >
+      <Input
+        type="number"
+        inputMode="numeric"
+        value={Number.isNaN(value) ? '' : String(value)}
+        onChange={({ detail }) => onChange(detail.value === '' ? Number.NaN : Number(detail.value))}
+      />
+    </FormField>
+  )
+}

@@ -1,0 +1,101 @@
+import { useState, type FormEvent } from 'react'
+import Button from '@cloudscape-design/components/button'
+import FileUpload from '@cloudscape-design/components/file-upload'
+import FormField from '@cloudscape-design/components/form-field'
+import { apiFetch } from '../../utils/api'
+import { FormModal } from '../common/FormModal'
+import { useNotify } from '../common/Notifications'
+
+type Props = {
+  bucketName: string
+  prefix: string
+  onUploaded: () => void
+}
+
+function uniqueByName(files: File[]) {
+  const names = new Set<string>()
+  return files.filter((file) => {
+    if (names.has(file.name)) return false
+    names.add(file.name)
+    return true
+  })
+}
+
+export function ObjectUploadButton({ bucketName, prefix, onUploaded }: Props) {
+  const notify = useNotify()
+  const [visible, setVisible] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [files, setFiles] = useState<File[]>([])
+
+  function open() {
+    setFiles([])
+    setVisible(true)
+  }
+
+  async function upload(event?: FormEvent) {
+    event?.preventDefault()
+    if (files.length === 0) return
+    setSubmitting(true)
+    const succeeded: string[] = []
+    const failed: { name: string, message: string }[] = []
+    await Promise.all(files.map(async (file) => {
+      const form = new FormData()
+      form.append('prefix', prefix)
+      form.append('file', file, file.name)
+      try {
+        await apiFetch(`/api/s3/${encodeURIComponent(bucketName)}/objects`, { method: 'POST', body: form })
+        succeeded.push(file.name)
+      } catch (e) {
+        failed.push({ name: file.name, message: e instanceof Error ? e.message : '不明なエラー' })
+      }
+    }))
+    setSubmitting(false)
+
+    if (succeeded.length > 0) {
+      notify({ type: 'success', header: 'ファイルをアップロードしました', content: succeeded.join(', ') })
+    }
+    if (failed.length > 0) {
+      notify({
+        type: 'error',
+        header: 'ファイルのアップロードに失敗しました',
+        content: failed.map(f => `${f.name}: ${f.message}`).join('\n'),
+      })
+      setFiles(prev => prev.filter(f => failed.some(x => x.name === f.name)))
+    } else {
+      setVisible(false)
+    }
+    onUploaded()
+  }
+
+  return (
+    <>
+      <Button
+        iconName="upload"
+        variant="primary"
+        onClick={open}
+      >
+        アップロード
+      </Button>
+      <FormModal
+        visible={visible}
+        header="ファイルアップロード"
+        description={`アップロード先: ${bucketName}/${prefix}`}
+        submitText="アップロード"
+        submitting={submitting}
+        submitDisabled={files.length === 0}
+        onDismiss={() => setVisible(false)}
+        onSubmit={upload}
+      >
+        <FormField label="ファイル">
+          <FileUpload
+            value={files}
+            multiple
+            showFileSize
+            showFileLastModified
+            onChange={({ detail }) => setFiles(uniqueByName(detail.value))}
+          />
+        </FormField>
+      </FormModal>
+    </>
+  )
+}

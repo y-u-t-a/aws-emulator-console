@@ -2,13 +2,14 @@ import { expect, test, type Page } from '@playwright/test'
 
 async function createQueue(page: Page, queueName: string) {
   await page.getByRole('button', { name: 'キュー作成' }).click()
-  await page.getByRole('textbox', { name: 'キュー名' }).fill(queueName)
-  await page.getByRole('button', { name: '作成' }).click()
-  await expect(page.getByRole('cell', { name: queueName }).nth(0)).toBeVisible()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('textbox', { name: 'キュー名' }).fill(queueName)
+  await dialog.getByRole('button', { name: '作成' }).click()
+  await expect(page.getByRole('link', { name: queueName })).toBeVisible()
 }
 
 async function navigateToQueue(page: Page, queueName: string) {
-  await page.getByRole('cell', { name: queueName }).getByRole('link').click()
+  await page.getByRole('link', { name: queueName }).click()
   await expect(page).toHaveURL(`/sqs/${queueName}`)
 }
 
@@ -31,8 +32,9 @@ test.describe('SQS', () => {
     await navigateToQueue(page, queueName)
 
     await page.getByRole('button', { name: 'メッセージ送信' }).click()
-    await page.getByRole('dialog').locator('textarea').fill(messageBody)
-    await page.getByRole('dialog').getByRole('button', { name: '送信' }).click()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByRole('textbox', { name: 'メッセージ本文' }).fill(messageBody)
+    await dialog.getByRole('button', { name: '送信' }).click()
 
     await page.getByRole('button', { name: 'メッセージ受信' }).click()
 
@@ -42,10 +44,10 @@ test.describe('SQS', () => {
   test('キュー削除', async ({ page }) => {
     await createQueue(page, queueName)
 
-    await page.getByRole('row', { name: queueName }).getByRole('checkbox').check()
+    await page.getByRole('checkbox', { name: `${queueName} を選択` }).check()
     await page.getByRole('button', { name: 'キュー削除' }).click()
     await page.getByRole('dialog').getByRole('button', { name: '削除' }).click()
 
-    await expect(page.getByRole('cell', { name: queueName })).not.toBeVisible()
+    await expect(page.getByRole('link', { name: queueName })).not.toBeVisible()
   })
 })
