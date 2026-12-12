@@ -9,7 +9,8 @@ const props = defineProps<{
 
 const selected = defineModel<S3Bucket[]>('selected', { default: () => [] })
 
-const { rowSelection } = useTableSelection(() => props.buckets, item => item.Name, selected)
+const getRowId = (item: S3Bucket) => item.Name
+const { rowSelection } = useTableSelection(() => props.buckets, getRowId, selected)
 
 const columns: TableColumn<S3Bucket>[] = [
   createSelectColumn<S3Bucket>(),
@@ -21,6 +22,7 @@ const columns: TableColumn<S3Bucket>[] = [
 <template>
   <UTable
     v-model:row-selection="rowSelection"
+    :get-row-id="getRowId"
     :data="buckets ?? []"
     :columns="columns"
     :loading="loading"

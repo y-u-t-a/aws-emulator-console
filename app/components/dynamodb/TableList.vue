@@ -9,7 +9,8 @@ const props = defineProps<{
 
 const selected = defineModel<DynamoDbTable[]>('selected', { default: () => [] })
 
-const { rowSelection } = useTableSelection(() => props.tables, item => item.Name, selected)
+const getRowId = (item: DynamoDbTable) => item.Name
+const { rowSelection } = useTableSelection(() => props.tables, getRowId, selected)
 
 const columns: TableColumn<DynamoDbTable>[] = [
   createSelectColumn<DynamoDbTable>(),
@@ -24,6 +25,7 @@ const columns: TableColumn<DynamoDbTable>[] = [
 <template>
   <UTable
     v-model:row-selection="rowSelection"
+    :get-row-id="getRowId"
     :data="tables"
     :columns="columns"
     :loading="loading"

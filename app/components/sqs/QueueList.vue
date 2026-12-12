@@ -9,7 +9,8 @@ const props = defineProps<{
 
 const selected = defineModel<SqsQueue[]>('selected', { default: () => [] })
 
-const { rowSelection } = useTableSelection(() => props.queues, item => item.Name, selected)
+const getRowId = (item: SqsQueue) => item.Name
+const { rowSelection } = useTableSelection(() => props.queues, getRowId, selected)
 
 const columns: TableColumn<SqsQueue>[] = [
   createSelectColumn<SqsQueue>(),
@@ -25,6 +26,7 @@ const columns: TableColumn<SqsQueue>[] = [
 <template>
   <UTable
     v-model:row-selection="rowSelection"
+    :get-row-id="getRowId"
     :data="queues ?? []"
     :columns="columns"
     :loading="loading"

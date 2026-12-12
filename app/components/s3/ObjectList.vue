@@ -11,7 +11,8 @@ const props = defineProps<{
 
 const selected = defineModel<S3Object[]>('selected', { default: () => [] })
 
-const { rowSelection } = useTableSelection(() => props.objects, item => item.Key, selected)
+const getRowId = (item: S3Object) => item.Key
+const { rowSelection } = useTableSelection(() => props.objects, getRowId, selected)
 
 const columns: TableColumn<S3Object>[] = [
   createSelectColumn<S3Object>(),
@@ -30,6 +31,7 @@ const downloadUrl = (object: S3Object) => {
 <template>
   <UTable
     v-model:row-selection="rowSelection"
+    :get-row-id="getRowId"
     :data="objects"
     :columns="columns"
     :loading="loading"

@@ -11,11 +11,8 @@ const props = defineProps<{
 
 const selected = defineModel<DynamoDbItem[]>('selected', { default: () => [] })
 
-const { rowSelection } = useTableSelection(
-  () => props.items,
-  item => JSON.stringify(extractKey(item)),
-  selected,
-)
+const getRowId = (item: DynamoDbItem) => JSON.stringify(extractKey(item))
+const { rowSelection } = useTableSelection(() => props.items, getRowId, selected)
 
 function extractKey(item: DynamoDbItem): Record<string, string | number> {
   return Object.fromEntries(
@@ -40,6 +37,7 @@ const columns = computed<TableColumn<DynamoDbItem>[]>(() => {
 <template>
   <UTable
     v-model:row-selection="rowSelection"
+    :get-row-id="getRowId"
     :data="items"
     :columns="columns"
     :loading="loading"
