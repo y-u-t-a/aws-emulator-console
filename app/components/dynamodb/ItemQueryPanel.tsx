@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import Alert from '@cloudscape-design/components/alert'
 import Button from '@cloudscape-design/components/button'
 import FormField from '@cloudscape-design/components/form-field'
 import Header from '@cloudscape-design/components/header'
@@ -57,81 +56,75 @@ export function ItemQueryPanel({ tableName, partitionKeyName, sortKeyName, keySc
   const execute = handleSubmit(query)
 
   return (
-    <SpaceBetween size="m">
-      {error && (
-        <Alert
-          type="error"
-          header={error}
-        />
+    <ItemTable
+      tableName={tableName}
+      items={items}
+      loading={loading}
+      error={error ? { header: 'Query に失敗しました', message: error } : undefined}
+      keySchema={keySchema}
+      selected={selected}
+      onSelectionChange={setSelected}
+      header={(
+        <Header
+          actions={(
+            <ItemDeleteButton
+              tableName={tableName}
+              items={selected}
+              keySchema={keySchema}
+              onDeleted={execute}
+            />
+          )}
+        >
+          Query 結果
+        </Header>
       )}
-      <ItemTable
-        items={items}
-        loading={loading}
-        keySchema={keySchema}
-        selected={selected}
-        onSelectionChange={setSelected}
-        header={(
-          <Header
-            actions={(
-              <ItemDeleteButton
-                tableName={tableName}
-                items={selected}
-                keySchema={keySchema}
-                onDeleted={execute}
-              />
-            )}
+      filter={(
+        <SpaceBetween
+          direction="horizontal"
+          size="xs"
+          alignItems="end"
+        >
+          <FormField
+            label={`${partitionKeyName}（パーティションキー）`}
+            errorText={errors.partitionKeyValue}
           >
-            Query 結果
-          </Header>
-        )}
-        filter={(
-          <SpaceBetween
-            direction="horizontal"
-            size="xs"
-            alignItems="end"
-          >
-            <FormField
-              label={`${partitionKeyName}（パーティションキー）`}
-              errorText={errors.partitionKeyValue}
-            >
+            <Input
+              name={partitionKeyName}
+              value={values.partitionKeyValue}
+              placeholder={partitionKeyName}
+              onChange={({ detail }) => setField('partitionKeyValue', detail.value)}
+              onBlur={() => blur('partitionKeyValue')}
+            />
+          </FormField>
+          {sortKeyName && (
+            <FormField label={`${sortKeyName}（ソートキー・省略可）`}>
               <Input
-                name={partitionKeyName}
-                value={values.partitionKeyValue}
-                placeholder={partitionKeyName}
-                onChange={({ detail }) => setField('partitionKeyValue', detail.value)}
-                onBlur={() => blur('partitionKeyValue')}
+                value={values.sortKeyValue ?? ''}
+                placeholder={sortKeyName}
+                onChange={({ detail }) => setField('sortKeyValue', detail.value)}
               />
             </FormField>
-            {sortKeyName && (
-              <FormField label={`${sortKeyName}（ソートキー・省略可）`}>
-                <Input
-                  value={values.sortKeyValue ?? ''}
-                  placeholder={sortKeyName}
-                  onChange={({ detail }) => setField('sortKeyValue', detail.value)}
-                />
-              </FormField>
-            )}
-            <FormField
-              label="取得件数上限"
-              errorText={errors.limit}
-            >
-              <Input
-                type="number"
-                inputMode="numeric"
-                value={Number.isNaN(values.limit) ? '' : String(values.limit)}
-                onChange={({ detail }) => setField('limit', detail.value === '' ? Number.NaN : Number(detail.value))}
-                onBlur={() => blur('limit')}
-              />
-            </FormField>
-            <Button
-              loading={loading}
-              onClick={() => execute()}
-            >
-              Query 実行
-            </Button>
-          </SpaceBetween>
-        )}
-      />
-    </SpaceBetween>
+          )}
+          <FormField
+            label="取得件数上限"
+            errorText={errors.limit}
+          >
+            <Input
+              type="number"
+              inputMode="numeric"
+              value={Number.isNaN(values.limit) ? '' : String(values.limit)}
+              onChange={({ detail }) => setField('limit', detail.value === '' ? Number.NaN : Number(detail.value))}
+              onBlur={() => blur('limit')}
+            />
+          </FormField>
+          <Button
+            loading={loading}
+            onClick={() => execute()}
+          >
+            Query 実行
+          </Button>
+        </SpaceBetween>
+      )}
+    />
   )
 }

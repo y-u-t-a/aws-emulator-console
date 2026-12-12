@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import Alert from '@cloudscape-design/components/alert'
 import Button from '@cloudscape-design/components/button'
 import FormField from '@cloudscape-design/components/form-field'
 import Header from '@cloudscape-design/components/header'
@@ -10,7 +9,7 @@ import type { DynamoDbItem, ScanDynamoDbItemsApiRequest } from '#shared/model/dy
 import { apiFetch } from '../../utils/api'
 import { ItemDeleteButton } from './ItemDeleteButton'
 import { ItemTable } from './ItemTable'
-import type { KeySchema } from './itemKey'
+import { clampLimit, type KeySchema } from './itemKey'
 
 type ScanResponse = {
   items: DynamoDbItem[]
@@ -37,7 +36,7 @@ export function ItemScanPanel({ tableName, keySchema }: Props) {
     setLoading(true)
     setError(undefined)
     try {
-      const limit = Math.min(Math.max(Math.trunc(Number(pageSize)) || 1, 1), 1000)
+      const limit = clampLimit(pageSize)
       return await apiFetch<ScanResponse>(`/api/dynamodb/${encodeURIComponent(tableName)}/items/scan`, {
         method: 'POST',
         body: { limit, exclusiveStartKey } satisfies ScanDynamoDbItemsApiRequest,
@@ -71,65 +70,59 @@ export function ItemScanPanel({ tableName, keySchema }: Props) {
   }
 
   return (
-    <SpaceBetween size="m">
-      {error && (
-        <Alert
-          type="error"
-          header={error}
+    <ItemTable
+      tableName={tableName}
+      items={items}
+      loading={loading}
+      error={error ? { header: 'Scan に失敗しました', message: error } : undefined}
+      keySchema={keySchema}
+      selected={selected}
+      onSelectionChange={setSelected}
+      header={(
+        <Header
+          actions={(
+            <ItemDeleteButton
+              tableName={tableName}
+              items={selected}
+              keySchema={keySchema}
+              onDeleted={execute}
+            />
+          )}
+        >
+          Scan 結果
+        </Header>
+      )}
+      filter={(
+        <SpaceBetween
+          direction="horizontal"
+          size="xs"
+          alignItems="end"
+        >
+          <FormField label="ページサイズ">
+            <Input
+              type="number"
+              inputMode="numeric"
+              value={pageSize}
+              onChange={({ detail }) => setPageSize(detail.value)}
+            />
+          </FormField>
+          <Button
+            loading={loading}
+            onClick={execute}
+          >
+            Scan 実行
+          </Button>
+        </SpaceBetween>
+      )}
+      pagination={pages.length > 0 && (
+        <Pagination
+          currentPageIndex={currentPage + 1}
+          pagesCount={pages.length}
+          openEnd={pages[pages.length - 1]?.lastEvaluatedKey !== undefined}
+          disabled={loading}
+          onChange={({ detail }) => goToPage(detail.currentPageIndex - 1)}
         />
       )}
-      <ItemTable
-        items={items}
-        loading={loading}
-        keySchema={keySchema}
-        selected={selected}
-        onSelectionChange={setSelected}
-        header={(
-          <Header
-            actions={(
-              <ItemDeleteButton
-                tableName={tableName}
-                items={selected}
-                keySchema={keySchema}
-                onDeleted={execute}
-              />
-            )}
-          >
-            Scan 結果
-          </Header>
-        )}
-        filter={(
-          <SpaceBetween
-            direction="horizontal"
-            size="xs"
-            alignItems="end"
-          >
-            <FormField label="ページサイズ">
-              <Input
-                type="number"
-                inputMode="numeric"
-                value={pageSize}
-                onChange={({ detail }) => setPageSize(detail.value)}
-              />
-            </FormField>
-            <Button
-              loading={loading}
-              onClick={execute}
-            >
-              Scan 実行
-            </Button>
-          </SpaceBetween>
-        )}
-        pagination={pages.length > 0 && (
-          <Pagination
-            currentPageIndex={currentPage + 1}
-            pagesCount={pages.length}
-            openEnd={pages[pages.length - 1]?.lastEvaluatedKey !== undefined}
-            disabled={loading}
-            onChange={({ detail }) => goToPage(detail.currentPageIndex - 1)}
-          />
-        )}
-      />
-    </SpaceBetween>
+    />
   )
 }

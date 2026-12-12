@@ -7,6 +7,8 @@ import { FormModal } from '../common/FormModal'
 import { useNotify } from '../common/Notifications'
 
 type Props = {
+  // ページの主要な操作として置くときは primary、空の状態に置くときは normal にする
+  variant: 'primary' | 'normal'
   bucketName: string
   prefix: string
   onUploaded: () => void
@@ -21,7 +23,7 @@ function uniqueByName(files: File[]) {
   })
 }
 
-export function ObjectUploadButton({ bucketName, prefix, onUploaded }: Props) {
+export function ObjectUploadButton({ variant, bucketName, prefix, onUploaded }: Props) {
   const notify = useNotify()
   const [visible, setVisible] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -76,7 +78,7 @@ export function ObjectUploadButton({ bucketName, prefix, onUploaded }: Props) {
     <>
       <Button
         iconName="upload"
-        variant="primary"
+        variant={variant}
         onClick={open}
       >
         アップロード

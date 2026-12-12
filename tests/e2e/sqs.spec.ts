@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 
+// 一覧が空のときは、空の状態にも同じ文言のリンクが表示される
 async function createQueue(page: Page, queueName: string) {
-  await page.getByRole('link', { name: 'キューを作成' }).click()
+  await page.getByRole('link', { name: 'キューを作成' }).first().click()
   await expect(page).toHaveURL('/sqs/create')
   await page.getByRole('textbox', { name: 'キュー名' }).fill(queueName)
   await page.getByRole('button', { name: 'キューを作成' }).click()

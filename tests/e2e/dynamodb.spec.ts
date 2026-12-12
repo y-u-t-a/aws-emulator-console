@@ -5,8 +5,9 @@ async function navigateToTable(page: Page, tableName: string) {
   await expect(page).toHaveURL(`/dynamodb/tables/${tableName}`)
 }
 
+// 一覧が空のときは、空の状態にも同じ文言のリンクが表示される
 async function createTable(page: Page, tableName: string, pk: string) {
-  await page.getByRole('link', { name: 'テーブルを作成' }).click()
+  await page.getByRole('link', { name: 'テーブルを作成' }).first().click()
   await expect(page).toHaveURL('/dynamodb/create')
   await page.getByRole('textbox', { name: 'テーブル名' }).fill(tableName)
   await page.getByRole('textbox', { name: 'パーティションキー' }).fill(pk)
@@ -15,7 +16,7 @@ async function createTable(page: Page, tableName: string, pk: string) {
 }
 
 async function createItem(page: Page, tableName: string, key: string, value: string) {
-  await page.getByRole('link', { name: 'アイテム作成' }).click()
+  await page.getByRole('link', { name: 'アイテム作成' }).first().click()
   await expect(page).toHaveURL(`/dynamodb/tables/${tableName}/items/new`)
   await page.locator(`[name="${key}"]`).fill(value)
   await page.getByRole('button', { name: '作成', exact: true }).click()

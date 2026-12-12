@@ -3,8 +3,9 @@ import { writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
+// 一覧が空のときは、空の状態にも同じ文言のボタンが表示される
 async function createBucket(page: Page, bucketName: string) {
-  await page.getByRole('button', { name: 'バケット作成' }).click()
+  await page.getByRole('button', { name: 'バケット作成' }).first().click()
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('textbox', { name: 'バケット名' }).fill(bucketName)
   await dialog.getByRole('button', { name: '作成' }).click()
@@ -51,7 +52,7 @@ test.describe('S3', () => {
     await createBucket(page, bucketName)
     await navigateToBucket(page, bucketName)
 
-    await page.getByRole('button', { name: 'アップロード' }).click()
+    await page.getByRole('button', { name: 'アップロード' }).first().click()
     const dialog = page.getByRole('dialog')
     await dialog.locator('input[type="file"]').setInputFiles(filePath)
     await dialog.getByRole('button', { name: 'アップロード' }).click()

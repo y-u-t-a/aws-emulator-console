@@ -1,12 +1,11 @@
 import { useState } from 'react'
-import Alert from '@cloudscape-design/components/alert'
-import Box from '@cloudscape-design/components/box'
 import Button from '@cloudscape-design/components/button'
 import Header from '@cloudscape-design/components/header'
 import Link from '@cloudscape-design/components/link'
 import SpaceBetween from '@cloudscape-design/components/space-between'
 import Table from '@cloudscape-design/components/table'
 import type { S3Bucket } from '#shared/model/s3'
+import { TableEmptyState } from '../../components/common/TableEmptyState'
 import { BucketCreateButton } from '../../components/s3/BucketCreateButton'
 import { BucketDeleteButton } from '../../components/s3/BucketDeleteButton'
 import { useFetch } from '../../hooks/useFetch'
@@ -24,72 +23,76 @@ export function BucketListPage() {
   }
 
   return (
-    <SpaceBetween size="m">
-      {error && (
-        <Alert
-          type="error"
-          header="バケット一覧の取得に失敗しました"
-        >
-          {error.message}
-        </Alert>
+    <Table
+      variant="full-page"
+      items={buckets ?? []}
+      loading={loading}
+      loadingText="読み込み中"
+      trackBy="Name"
+      selectionType="multi"
+      selectedItems={selected}
+      onSelectionChange={({ detail }) => setSelected(detail.selectedItems)}
+      ariaLabels={{
+        allItemsSelectionLabel: () => 'すべてのバケットを選択',
+        itemSelectionLabel: (_, item) => `${item.Name} を選択`,
+        selectionGroupLabel: 'バケットの選択',
+      }}
+      columnDefinitions={[
+        {
+          id: 'name',
+          header: 'バケット名',
+          cell: item => (
+            <Link
+              href={s3ObjectsPath(item.Name)}
+              onFollow={follow}
+            >
+              {item.Name}
+            </Link>
+          ),
+        },
+        { id: 'creationDate', header: '作成日時', cell: item => item.CreationDate },
+      ]}
+      empty={(
+        <TableEmptyState
+          title="バケットがありません"
+          action={(
+            <BucketCreateButton
+              variant="normal"
+              onCreated={reload}
+            />
+          )}
+          error={error && { header: 'バケット一覧の取得に失敗しました', message: error.message }}
+        />
       )}
-      <Table
-        variant="full-page"
-        items={buckets ?? []}
-        loading={loading}
-        loadingText="読み込み中"
-        trackBy="Name"
-        selectionType="multi"
-        selectedItems={selected}
-        onSelectionChange={({ detail }) => setSelected(detail.selectedItems)}
-        ariaLabels={{
-          allItemsSelectionLabel: () => 'すべてのバケットを選択',
-          itemSelectionLabel: (_, item) => `${item.Name} を選択`,
-          selectionGroupLabel: 'バケットの選択',
-        }}
-        columnDefinitions={[
-          {
-            id: 'name',
-            header: 'バケット名',
-            cell: item => (
-              <Link
-                href={s3ObjectsPath(item.Name)}
-                onFollow={follow}
-              >
-                {item.Name}
-              </Link>
-            ),
-          },
-          { id: 'creationDate', header: '作成日時', cell: item => item.CreationDate },
-        ]}
-        empty={<Box textAlign="center">バケットがありません</Box>}
-        header={(
-          <Header
-            variant="awsui-h1-sticky"
-            counter={buckets ? `(${buckets.length})` : undefined}
-            actions={(
-              <SpaceBetween
-                direction="horizontal"
-                size="xs"
-              >
-                <Button
-                  iconName="refresh"
-                  ariaLabel="再読み込み"
-                  loading={loading}
-                  onClick={reload}
-                />
-                <BucketDeleteButton
-                  buckets={selected}
-                  onDeleted={reload}
-                />
-                <BucketCreateButton onCreated={reload} />
-              </SpaceBetween>
-            )}
-          >
-            バケット
-          </Header>
-        )}
-      />
-    </SpaceBetween>
+      header={(
+        <Header
+          variant="awsui-h1-sticky"
+          counter={buckets ? `(${buckets.length})` : undefined}
+          actions={(
+            <SpaceBetween
+              direction="horizontal"
+              size="xs"
+            >
+              <Button
+                iconName="refresh"
+                ariaLabel="再読み込み"
+                loading={loading}
+                onClick={reload}
+              />
+              <BucketDeleteButton
+                buckets={selected}
+                onDeleted={reload}
+              />
+              <BucketCreateButton
+                variant="primary"
+                onCreated={reload}
+              />
+            </SpaceBetween>
+          )}
+        >
+          バケット
+        </Header>
+      )}
+    />
   )
 }

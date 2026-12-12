@@ -1,12 +1,17 @@
 import type { ReactNode } from 'react'
-import Box from '@cloudscape-design/components/box'
+import Button from '@cloudscape-design/components/button'
 import Table from '@cloudscape-design/components/table'
 import type { DynamoDbItem } from '#shared/model/dynamodb'
+import { useFollow } from '../../hooks/useFollow'
+import { dynamoDbItemCreatePath } from '../../utils/paths'
+import { TableEmptyState } from '../common/TableEmptyState'
 import { itemKeyLabel, extractKey, type KeySchema } from './itemKey'
 
 type Props = {
+  tableName: string
   items: DynamoDbItem[]
   loading: boolean
+  error?: { header: string, message: string }
   keySchema: KeySchema
   selected: DynamoDbItem[]
   onSelectionChange: (selected: DynamoDbItem[]) => void
@@ -21,7 +26,8 @@ function formatValue(value: DynamoDbItem[string] | undefined) {
   return String(value)
 }
 
-export function ItemTable({ items, loading, keySchema, selected, onSelectionChange, header, filter, pagination }: Props) {
+export function ItemTable({ tableName, items, loading, error, keySchema, selected, onSelectionChange, header, filter, pagination }: Props) {
+  const follow = useFollow()
   const attributeNames = [...new Set(items.flatMap(item => Object.keys(item)))]
 
   return (
@@ -43,7 +49,20 @@ export function ItemTable({ items, loading, keySchema, selected, onSelectionChan
         header: name,
         cell: item => formatValue(item[name]),
       }))}
-      empty={<Box textAlign="center">アイテムがありません</Box>}
+      empty={(
+        <TableEmptyState
+          title="アイテムがありません"
+          action={(
+            <Button
+              href={dynamoDbItemCreatePath(tableName)}
+              onFollow={follow}
+            >
+              アイテム作成
+            </Button>
+          )}
+          error={error}
+        />
+      )}
       header={header}
       filter={filter}
       pagination={pagination}

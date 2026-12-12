@@ -1,7 +1,5 @@
 import { useState } from 'react'
 import { useParams } from 'react-router'
-import Alert from '@cloudscape-design/components/alert'
-import Box from '@cloudscape-design/components/box'
 import Button from '@cloudscape-design/components/button'
 import Header from '@cloudscape-design/components/header'
 import Icon from '@cloudscape-design/components/icon'
@@ -9,6 +7,7 @@ import Link from '@cloudscape-design/components/link'
 import SpaceBetween from '@cloudscape-design/components/space-between'
 import Table from '@cloudscape-design/components/table'
 import type { S3Object } from '#shared/model/s3'
+import { TableEmptyState } from '../../components/common/TableEmptyState'
 import { FolderCreateButton } from '../../components/s3/FolderCreateButton'
 import { ObjectDeleteButton } from '../../components/s3/ObjectDeleteButton'
 import { ObjectUploadButton } from '../../components/s3/ObjectUploadButton'
@@ -40,108 +39,112 @@ export function ObjectListPage() {
   }
 
   return (
-    <SpaceBetween size="m">
-      {error && (
-        <Alert
-          type="error"
-          header="オブジェクト一覧の取得に失敗しました"
-        >
-          {error.message}
-        </Alert>
+    <Table
+      variant="full-page"
+      items={objects ?? []}
+      loading={loading}
+      loadingText="読み込み中"
+      trackBy="Key"
+      selectionType="multi"
+      selectedItems={selected}
+      onSelectionChange={({ detail }) => setSelected(detail.selectedItems)}
+      ariaLabels={{
+        allItemsSelectionLabel: () => 'すべてのオブジェクトを選択',
+        itemSelectionLabel: (_, item) => `${item.Key} を選択`,
+        selectionGroupLabel: 'オブジェクトの選択',
+      }}
+      columnDefinitions={[
+        {
+          id: 'name',
+          header: 'オブジェクト名',
+          cell: item => item.Type === 'folder'
+            ? (
+                <Link
+                  href={s3ObjectsPath(bucketName, [...objectKeys, item.DisplayObjectName ?? ''])}
+                  onFollow={follow}
+                >
+                  <Icon name="folder" />
+                  {' '}
+                  {item.DisplayObjectName}
+                  /
+                </Link>
+              )
+            : (
+                <span>
+                  <Icon name="file" />
+                  {' '}
+                  {item.DisplayObjectName}
+                </span>
+              ),
+        },
+        { id: 'size', header: 'サイズ', cell: item => item.Type === 'folder' ? '' : formatSize(item.Size) },
+        { id: 'lastModified', header: '最終更新日時', cell: item => item.LastModified },
+        {
+          id: 'actions',
+          header: '',
+          cell: item => item.Type === 'file' && (
+            <Button
+              variant="icon"
+              iconName="download"
+              ariaLabel="ダウンロード"
+              href={downloadUrl(item)}
+              download
+            />
+          ),
+        },
+      ]}
+      empty={(
+        <TableEmptyState
+          title="オブジェクトがありません"
+          action={(
+            <ObjectUploadButton
+              variant="normal"
+              bucketName={bucketName}
+              prefix={prefix}
+              onUploaded={reload}
+            />
+          )}
+          error={error && { header: 'オブジェクト一覧の取得に失敗しました', message: error.message }}
+        />
       )}
-      <Table
-        variant="full-page"
-        items={objects ?? []}
-        loading={loading}
-        loadingText="読み込み中"
-        trackBy="Key"
-        selectionType="multi"
-        selectedItems={selected}
-        onSelectionChange={({ detail }) => setSelected(detail.selectedItems)}
-        ariaLabels={{
-          allItemsSelectionLabel: () => 'すべてのオブジェクトを選択',
-          itemSelectionLabel: (_, item) => `${item.Key} を選択`,
-          selectionGroupLabel: 'オブジェクトの選択',
-        }}
-        columnDefinitions={[
-          {
-            id: 'name',
-            header: 'オブジェクト名',
-            cell: item => item.Type === 'folder'
-              ? (
-                  <Link
-                    href={s3ObjectsPath(bucketName, [...objectKeys, item.DisplayObjectName ?? ''])}
-                    onFollow={follow}
-                  >
-                    <Icon name="folder" />
-                    {' '}
-                    {item.DisplayObjectName}
-                    /
-                  </Link>
-                )
-              : (
-                  <span>
-                    <Icon name="file" />
-                    {' '}
-                    {item.DisplayObjectName}
-                  </span>
-                ),
-          },
-          { id: 'size', header: 'サイズ', cell: item => item.Type === 'folder' ? '' : formatSize(item.Size) },
-          { id: 'lastModified', header: '最終更新日時', cell: item => item.LastModified },
-          {
-            id: 'actions',
-            header: '',
-            cell: item => item.Type === 'file' && (
+      header={(
+        <Header
+          variant="awsui-h1-sticky"
+          counter={objects ? `(${objects.length})` : undefined}
+          description={prefix ? `${bucketName}/${prefix}` : undefined}
+          actions={(
+            <SpaceBetween
+              direction="horizontal"
+              size="xs"
+            >
               <Button
-                variant="icon"
-                iconName="download"
-                ariaLabel="ダウンロード"
-                href={downloadUrl(item)}
-                download
+                iconName="refresh"
+                ariaLabel="再読み込み"
+                loading={loading}
+                onClick={reload}
               />
-            ),
-          },
-        ]}
-        empty={<Box textAlign="center">オブジェクトがありません</Box>}
-        header={(
-          <Header
-            variant="awsui-h1-sticky"
-            counter={objects ? `(${objects.length})` : undefined}
-            description={prefix ? `${bucketName}/${prefix}` : undefined}
-            actions={(
-              <SpaceBetween
-                direction="horizontal"
-                size="xs"
-              >
-                <Button
-                  iconName="refresh"
-                  ariaLabel="再読み込み"
-                  loading={loading}
-                  onClick={reload}
-                />
-                <ObjectDeleteButton
-                  bucketName={bucketName}
-                  objects={selected}
-                  onDeleted={reload}
-                />
-                <FolderCreateButton
-                  bucketName={bucketName}
-                  prefix={prefix}
-                  onCreated={reload}
-                />
-                <ObjectUploadButton
-                  bucketName={bucketName}
-                  prefix={prefix}
-                  onUploaded={reload}
-                />
-              </SpaceBetween>
-            )}
-          >
-            {bucketName}
-          </Header>
-        )}
-      />
-    </SpaceBetween>
+              <ObjectDeleteButton
+                bucketName={bucketName}
+                objects={selected}
+                onDeleted={reload}
+              />
+              <FolderCreateButton
+                bucketName={bucketName}
+                prefix={prefix}
+                onCreated={reload}
+              />
+              <ObjectUploadButton
+                variant="primary"
+                bucketName={bucketName}
+                prefix={prefix}
+                onUploaded={reload}
+              />
+            </SpaceBetween>
+          )}
+        >
+          {bucketName}
+        </Header>
+      )}
+    />
   )
 }

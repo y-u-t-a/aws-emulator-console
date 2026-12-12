@@ -11,7 +11,13 @@ import { useNotify } from '../common/Notifications'
 
 const initialValues: CreateS3BucketApiRequest = { name: '' }
 
-export function BucketCreateButton({ onCreated }: { onCreated: (bucketName: string) => void }) {
+type Props = {
+  // ページの主要な操作として置くときは primary、空の状態に置くときは normal にする
+  variant: 'primary' | 'normal'
+  onCreated: (bucketName: string) => void
+}
+
+export function BucketCreateButton({ variant, onCreated }: Props) {
   const notify = useNotify()
   const [visible, setVisible] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -42,7 +48,7 @@ export function BucketCreateButton({ onCreated }: { onCreated: (bucketName: stri
   return (
     <>
       <Button
-        variant="primary"
+        variant={variant}
         onClick={open}
       >
         バケット作成
