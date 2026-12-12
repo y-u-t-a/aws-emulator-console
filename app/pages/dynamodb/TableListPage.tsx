@@ -1,11 +1,8 @@
-import { useState } from 'react'
 import Button from '@cloudscape-design/components/button'
-import Header from '@cloudscape-design/components/header'
 import Link from '@cloudscape-design/components/link'
 import SpaceBetween from '@cloudscape-design/components/space-between'
-import Table from '@cloudscape-design/components/table'
 import type { DynamoDbTable } from '#shared/model/dynamodb'
-import { TableEmptyState } from '../../components/common/TableEmptyState'
+import { ResourceTable } from '../../components/common/ResourceTable'
 import { KeySchemaBadges } from '../../components/dynamodb/KeySchemaBadges'
 import { TableDeleteButton } from '../../components/dynamodb/TableDeleteButton'
 import { TableStatus } from '../../components/dynamodb/TableStatus'
@@ -16,28 +13,17 @@ import { dynamoDbTableCreatePath, dynamoDbTablePath } from '../../utils/paths'
 export function TableListPage() {
   const follow = useFollow()
   const { data: tables, error, loading, refresh } = useFetch<DynamoDbTable[]>('/api/dynamodb/tables')
-  const [selected, setSelected] = useState<DynamoDbTable[]>([])
-
-  function reload() {
-    setSelected([])
-    refresh()
-  }
 
   return (
-    <Table
-      variant="full-page"
-      items={tables ?? []}
+    <ResourceTable
+      resourceName="テーブル"
+      title="テーブル"
+      items={tables}
       loading={loading}
-      loadingText="読み込み中"
+      error={error}
       trackBy="Name"
-      selectionType="multi"
-      selectedItems={selected}
-      onSelectionChange={({ detail }) => setSelected(detail.selectedItems)}
-      ariaLabels={{
-        allItemsSelectionLabel: () => 'すべてのテーブルを選択',
-        itemSelectionLabel: (_, item) => `${item.Name} を選択`,
-        selectionGroupLabel: 'テーブルの選択',
-      }}
+      itemLabel={item => item.Name}
+      preferencesKey="dynamodb-tables"
       columnDefinitions={[
         {
           id: 'name',
@@ -56,52 +42,44 @@ export function TableListPage() {
         { id: 'size', header: 'サイズ', cell: item => `${item.SizeBytes.toLocaleString()} B` },
         { id: 'keySchema', header: 'キースキーマ', cell: item => <KeySchemaBadges keySchema={item.KeySchema} /> },
       ]}
-      empty={(
-        <TableEmptyState
-          title="テーブルがありません"
-          action={(
+      emptyAction={(
+        <Button
+          href={dynamoDbTableCreatePath}
+          onFollow={follow}
+        >
+          テーブルを作成
+        </Button>
+      )}
+      actions={({ selectedItems, clearSelection }) => {
+        function reload() {
+          clearSelection()
+          refresh()
+        }
+        return (
+          <SpaceBetween
+            direction="horizontal"
+            size="xs"
+          >
             <Button
+              iconName="refresh"
+              ariaLabel="再読み込み"
+              loading={loading}
+              onClick={reload}
+            />
+            <TableDeleteButton
+              tables={selectedItems}
+              onDeleted={reload}
+            />
+            <Button
+              variant="primary"
               href={dynamoDbTableCreatePath}
               onFollow={follow}
             >
               テーブルを作成
             </Button>
-          )}
-          error={error && { header: 'テーブル一覧の取得に失敗しました', message: error.message }}
-        />
-      )}
-      header={(
-        <Header
-          variant="awsui-h1-sticky"
-          counter={tables ? `(${tables.length})` : undefined}
-          actions={(
-            <SpaceBetween
-              direction="horizontal"
-              size="xs"
-            >
-              <Button
-                iconName="refresh"
-                ariaLabel="再読み込み"
-                loading={loading}
-                onClick={reload}
-              />
-              <TableDeleteButton
-                tables={selected}
-                onDeleted={reload}
-              />
-              <Button
-                variant="primary"
-                href={dynamoDbTableCreatePath}
-                onFollow={follow}
-              >
-                テーブルを作成
-              </Button>
-            </SpaceBetween>
-          )}
-        >
-          テーブル
-        </Header>
-      )}
+          </SpaceBetween>
+        )
+      }}
     />
   )
 }

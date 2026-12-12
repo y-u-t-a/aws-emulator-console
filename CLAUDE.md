@@ -65,7 +65,7 @@ E2E テストの実行には Floci のコンテナが必須。起動していな
   - フォームの送信ボタンは無効にしない。検証は入力欄から離れたときと送信時に行う
   - `variant="primary"` のボタンは 1 ページに 1 つ
   - 入力項目が 2 つ以上の作成フォームは専用のページにする（モーダルは 1 項目まで）
-- 削除などの確認モーダルは [ConfirmActionButton](app/components/common/ConfirmActionButton.tsx)、入力フォームのモーダルは [FormModal](app/components/common/FormModal.tsx) を使う
+- 削除などの確認モーダルは [ConfirmActionButton](app/components/common/ConfirmActionButton.tsx)、入力フォームのモーダルは [FormModal](app/components/common/FormModal.tsx)、作成ページは [CreatePageForm](app/components/common/CreatePageForm.tsx)、リソースの一覧画面は [ResourceTable](app/components/common/ResourceTable.tsx) を使う
 
 ### バックエンド（`server/`）
 

@@ -1,11 +1,8 @@
-import { useState } from 'react'
 import Button from '@cloudscape-design/components/button'
-import Header from '@cloudscape-design/components/header'
 import Link from '@cloudscape-design/components/link'
 import SpaceBetween from '@cloudscape-design/components/space-between'
-import Table from '@cloudscape-design/components/table'
 import type { SqsQueue } from '#shared/model/sqs'
-import { TableEmptyState } from '../../components/common/TableEmptyState'
+import { ResourceTable } from '../../components/common/ResourceTable'
 import { QueueDeleteButton } from '../../components/sqs/QueueDeleteButton'
 import { QueuePurgeButton } from '../../components/sqs/QueuePurgeButton'
 import { QueueTypeBadge } from '../../components/sqs/QueueTypeBadge'
@@ -16,28 +13,17 @@ import { sqsQueueCreatePath, sqsQueuePath } from '../../utils/paths'
 export function QueueListPage() {
   const follow = useFollow()
   const { data: queues, error, loading, refresh } = useFetch<SqsQueue[]>('/api/sqs/queues')
-  const [selected, setSelected] = useState<SqsQueue[]>([])
-
-  function reload() {
-    setSelected([])
-    refresh()
-  }
 
   return (
-    <Table
-      variant="full-page"
-      items={queues ?? []}
+    <ResourceTable
+      resourceName="キュー"
+      title="キュー"
+      items={queues}
       loading={loading}
-      loadingText="読み込み中"
+      error={error}
       trackBy="Name"
-      selectionType="multi"
-      selectedItems={selected}
-      onSelectionChange={({ detail }) => setSelected(detail.selectedItems)}
-      ariaLabels={{
-        allItemsSelectionLabel: () => 'すべてのキューを選択',
-        itemSelectionLabel: (_, item) => `${item.Name} を選択`,
-        selectionGroupLabel: 'キューの選択',
-      }}
+      itemLabel={item => item.Name}
+      preferencesKey="sqs-queues"
       columnDefinitions={[
         {
           id: 'name',
@@ -57,56 +43,48 @@ export function QueueListPage() {
         { id: 'delayed', header: '遅延中', cell: item => item.ApproximateNumberOfMessagesDelayed },
         { id: 'url', header: 'URL', cell: item => item.Url },
       ]}
-      empty={(
-        <TableEmptyState
-          title="キューがありません"
-          action={(
+      emptyAction={(
+        <Button
+          href={sqsQueueCreatePath}
+          onFollow={follow}
+        >
+          キューを作成
+        </Button>
+      )}
+      actions={({ selectedItems, clearSelection }) => {
+        function reload() {
+          clearSelection()
+          refresh()
+        }
+        return (
+          <SpaceBetween
+            direction="horizontal"
+            size="xs"
+          >
             <Button
+              iconName="refresh"
+              ariaLabel="再読み込み"
+              loading={loading}
+              onClick={reload}
+            />
+            <QueuePurgeButton
+              queues={selectedItems}
+              onPurged={refresh}
+            />
+            <QueueDeleteButton
+              queues={selectedItems}
+              onDeleted={reload}
+            />
+            <Button
+              variant="primary"
               href={sqsQueueCreatePath}
               onFollow={follow}
             >
               キューを作成
             </Button>
-          )}
-          error={error && { header: 'キュー一覧の取得に失敗しました', message: error.message }}
-        />
-      )}
-      header={(
-        <Header
-          variant="awsui-h1-sticky"
-          counter={queues ? `(${queues.length})` : undefined}
-          actions={(
-            <SpaceBetween
-              direction="horizontal"
-              size="xs"
-            >
-              <Button
-                iconName="refresh"
-                ariaLabel="再読み込み"
-                loading={loading}
-                onClick={reload}
-              />
-              <QueuePurgeButton
-                queues={selected}
-                onPurged={refresh}
-              />
-              <QueueDeleteButton
-                queues={selected}
-                onDeleted={reload}
-              />
-              <Button
-                variant="primary"
-                href={sqsQueueCreatePath}
-                onFollow={follow}
-              >
-                キューを作成
-              </Button>
-            </SpaceBetween>
-          )}
-        >
-          キュー
-        </Header>
-      )}
+          </SpaceBetween>
+        )
+      }}
     />
   )
 }

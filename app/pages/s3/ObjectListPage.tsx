@@ -1,13 +1,10 @@
-import { useState } from 'react'
 import { useParams } from 'react-router'
 import Button from '@cloudscape-design/components/button'
-import Header from '@cloudscape-design/components/header'
 import Icon from '@cloudscape-design/components/icon'
 import Link from '@cloudscape-design/components/link'
 import SpaceBetween from '@cloudscape-design/components/space-between'
-import Table from '@cloudscape-design/components/table'
 import type { S3Object } from '#shared/model/s3'
-import { TableEmptyState } from '../../components/common/TableEmptyState'
+import { ResourceTable } from '../../components/common/ResourceTable'
 import { FolderCreateButton } from '../../components/s3/FolderCreateButton'
 import { ObjectDeleteButton } from '../../components/s3/ObjectDeleteButton'
 import { ObjectUploadButton } from '../../components/s3/ObjectUploadButton'
@@ -31,28 +28,19 @@ export function ObjectListPage() {
   const { data: objects, error, loading, refresh } = useFetch<S3Object[]>(
     prefix === '' ? apiBase : `${apiBase}/${objectKeys.map(encodeURIComponent).join('/')}/`,
   )
-  const [selected, setSelected] = useState<S3Object[]>([])
-
-  function reload() {
-    setSelected([])
-    refresh()
-  }
 
   return (
-    <Table
-      variant="full-page"
-      items={objects ?? []}
+    <ResourceTable
+      resourceName="オブジェクト"
+      // 見出しはパンくずリストの末尾と一致させる
+      title={objectKeys.at(-1) ?? bucketName}
+      description={prefix ? `${bucketName}/${prefix}` : undefined}
+      items={objects}
       loading={loading}
-      loadingText="読み込み中"
+      error={error}
       trackBy="Key"
-      selectionType="multi"
-      selectedItems={selected}
-      onSelectionChange={({ detail }) => setSelected(detail.selectedItems)}
-      ariaLabels={{
-        allItemsSelectionLabel: () => 'すべてのオブジェクトを選択',
-        itemSelectionLabel: (_, item) => `${item.Key} を選択`,
-        selectionGroupLabel: 'オブジェクトの選択',
-      }}
+      itemLabel={item => item.Key}
+      preferencesKey="s3-objects"
       columnDefinitions={[
         {
           id: 'name',
@@ -93,59 +81,49 @@ export function ObjectListPage() {
           ),
         },
       ]}
-      empty={(
-        <TableEmptyState
-          title="オブジェクトがありません"
-          action={(
+      emptyAction={(
+        <ObjectUploadButton
+          variant="normal"
+          bucketName={bucketName}
+          prefix={prefix}
+          onUploaded={refresh}
+        />
+      )}
+      actions={({ selectedItems, clearSelection }) => {
+        function reload() {
+          clearSelection()
+          refresh()
+        }
+        return (
+          <SpaceBetween
+            direction="horizontal"
+            size="xs"
+          >
+            <Button
+              iconName="refresh"
+              ariaLabel="再読み込み"
+              loading={loading}
+              onClick={reload}
+            />
+            <ObjectDeleteButton
+              bucketName={bucketName}
+              objects={selectedItems}
+              onDeleted={reload}
+            />
+            <FolderCreateButton
+              bucketName={bucketName}
+              prefix={prefix}
+              onCreated={reload}
+            />
             <ObjectUploadButton
-              variant="normal"
+              variant="primary"
               bucketName={bucketName}
               prefix={prefix}
               onUploaded={reload}
             />
-          )}
-          error={error && { header: 'オブジェクト一覧の取得に失敗しました', message: error.message }}
-        />
-      )}
-      header={(
-        <Header
-          variant="awsui-h1-sticky"
-          counter={objects ? `(${objects.length})` : undefined}
-          description={prefix ? `${bucketName}/${prefix}` : undefined}
-          actions={(
-            <SpaceBetween
-              direction="horizontal"
-              size="xs"
-            >
-              <Button
-                iconName="refresh"
-                ariaLabel="再読み込み"
-                loading={loading}
-                onClick={reload}
-              />
-              <ObjectDeleteButton
-                bucketName={bucketName}
-                objects={selected}
-                onDeleted={reload}
-              />
-              <FolderCreateButton
-                bucketName={bucketName}
-                prefix={prefix}
-                onCreated={reload}
-              />
-              <ObjectUploadButton
-                variant="primary"
-                bucketName={bucketName}
-                prefix={prefix}
-                onUploaded={reload}
-              />
-            </SpaceBetween>
-          )}
-        >
-          {/* 見出しはパンくずリストの末尾と一致させる */}
-          {objectKeys.at(-1) ?? bucketName}
-        </Header>
-      )}
+          </SpaceBetween>
+        )
+      }}
     />
   )
 }
