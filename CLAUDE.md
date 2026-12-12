@@ -57,6 +57,16 @@ E2E テストの実行には Floci のコンテナが必須。起動していな
 - API の呼び出しは [app/utils/api.ts](app/utils/api.ts) の `apiFetch`、一覧などの取得は [useFetch](app/hooks/useFetch.ts) を使う
 - フォームの検証は [useValibotForm](app/hooks/useValibotForm.ts) に `shared/schema` のスキーマを渡して行う
 
+### UI のルール
+
+- UI は Cloudscape Design System のガイドライン（Components・Patterns）に従う。画面や部品を作る前に、該当するページを [llms.txt](https://cloudscape.design/llms.txt) から Markdown 版（`.../index.html.md`）でたどって読む。HTML 版のコンポーネントページは Usage の部分が取得できない
+- 特に見落としやすい点
+  - Flashbar の通知は自動で消さない
+  - フォームの送信ボタンは無効にしない。検証は入力欄から離れたときと送信時に行う
+  - `variant="primary"` のボタンは 1 ページに 1 つ
+  - 入力項目が 2 つ以上の作成フォームは専用のページにする（モーダルは 1 項目まで）
+- 削除などの確認モーダルは [ConfirmActionButton](app/components/common/ConfirmActionButton.tsx)、入力フォームのモーダルは [FormModal](app/components/common/FormModal.tsx) を使う
+
 ### バックエンド（`server/`）
 
 - [server/api/](server/api/) のファイルが `/api/*` エンドポイントとして公開される
