@@ -122,8 +122,8 @@ function ItemCreateForm({ tableName, table }: { tableName: string, table: Dynamo
                 control: (field, index) => (
                   <Input
                     value={field.key}
-                    placeholder="キー名"
-                    disabled={keyNames.has(field.key)}
+                    // キー属性の名前は変更できないが送信する値なので、無効ではなく読み取り専用にする
+                    readOnly={keyNames.has(field.key)}
                     onChange={({ detail }) => updateField(index, { key: detail.value })}
                     onBlur={() => blur(`fields.${index}.key`)}
                   />
@@ -147,7 +147,7 @@ function ItemCreateForm({ tableName, table }: { tableName: string, table: Dynamo
                       <Select
                         selectedOption={boolOptions.find(option => option.value === field.value) ?? null}
                         options={boolOptions}
-                        placeholder="選択してください"
+                        placeholder="値を選択"
                         onChange={({ detail }) => updateField(index, { value: detail.selectedOption.value ?? '' })}
                       />
                     )
@@ -155,7 +155,7 @@ function ItemCreateForm({ tableName, table }: { tableName: string, table: Dynamo
                       <Input
                         name={field.key || undefined}
                         value={field.value}
-                        placeholder={field.type === 'N' ? '0' : field.type === 'NULL' ? 'null' : '値'}
+                        placeholder={field.type === 'N' ? '0' : field.type === 'NULL' ? 'null' : undefined}
                         readOnly={field.type === 'NULL'}
                         onChange={({ detail }) => updateField(index, { value: detail.value })}
                         onBlur={() => blur(`fields.${index}.value`)}

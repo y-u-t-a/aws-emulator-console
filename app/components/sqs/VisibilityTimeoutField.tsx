@@ -12,7 +12,7 @@ export function VisibilityTimeoutField({ value, errorText, onChange, onBlur }: P
   return (
     <FormField
       label="可視性タイムアウト（秒）"
-      constraintText="0〜43200秒（12時間）"
+      constraintText="可視性タイムアウトは 0〜43200 秒（12 時間）にする必要があります。"
       errorText={errorText}
     >
       <Input

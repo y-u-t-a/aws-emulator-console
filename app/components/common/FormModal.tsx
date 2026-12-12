@@ -7,7 +7,6 @@ import SpaceBetween from '@cloudscape-design/components/space-between'
 type Props = {
   visible: boolean
   header: string
-  description?: string
   submitText: string
   submitting: boolean
   onDismiss: () => void
@@ -18,7 +17,7 @@ type Props = {
 }
 
 // フッターはフォームの外に描画されるため、送信ボタンは onSubmit を直接呼ぶ。Enter キーでの送信はフォームの submit イベントで受ける
-export function FormModal({ visible, header, description, submitText, submitting, onDismiss, onSubmit, formRef, children }: Props) {
+export function FormModal({ visible, header, submitText, submitting, onDismiss, onSubmit, formRef, children }: Props) {
   return (
     <Modal
       visible={visible}
@@ -50,7 +49,6 @@ export function FormModal({ visible, header, description, submitText, submitting
         </Box>
       )}
     >
-      {description && <Box margin={{ bottom: 's' }}>{description}</Box>}
       <form
         ref={formRef}
         onSubmit={onSubmit}

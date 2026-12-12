@@ -91,8 +91,8 @@ export function MessageSendForm({ queueName, fifo, contentBasedDeduplication, on
             </FormField>
             {fifo && (
               <FormField
-                label="MessageGroupId"
-                constraintText="FIFOキューでは同一グループ内で順序が保証されます"
+                label="メッセージグループ ID"
+                description="同じグループのメッセージは、送信した順序で配信されます。"
                 errorText={errors.messageGroupId}
               >
                 <Input
@@ -105,8 +105,8 @@ export function MessageSendForm({ queueName, fifo, contentBasedDeduplication, on
             )}
             {needsDeduplicationId && (
               <FormField
-                label="MessageDeduplicationId"
-                constraintText="5分以内に同じIDのメッセージは重複として無視されます"
+                label="重複排除 ID"
+                description="5 分以内に同じ ID で送信したメッセージは、重複として配信されません。"
                 errorText={errors.messageDeduplicationId}
               >
                 <Input

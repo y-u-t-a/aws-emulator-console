@@ -68,8 +68,8 @@ export function QueueCreatePage() {
             <RadioGroup
               value={values.fifo ? 'fifo' : 'standard'}
               items={[
-                { value: 'standard', label: 'Standard' },
-                { value: 'fifo', label: 'FIFO' },
+                { value: 'standard', label: 'Standard', description: 'メッセージを少なくとも 1 回配信します。配信の順序は保証されません。' },
+                { value: 'fifo', label: 'FIFO', description: 'メッセージを送信した順序で 1 回だけ配信します。' },
               ]}
               onChange={({ detail }) => setField('fifo', detail.value === 'fifo')}
             />
@@ -77,8 +77,8 @@ export function QueueCreatePage() {
           <FormField
             label="キュー名"
             constraintText={values.fifo
-              ? '英数字・ハイフン・アンダースコアで、末尾に ".fifo" が必要です'
-              : '80文字以内の英数字・ハイフン・アンダースコア'}
+              ? 'キュー名は 6〜80 文字で、末尾を .fifo にする必要があります。有効な文字は英数字、ハイフン (-)、アンダースコア (_) です。'
+              : 'キュー名は 1〜80 文字にする必要があります。有効な文字は英数字、ハイフン (-)、アンダースコア (_) です。'}
             errorText={errors.name}
           >
             <Input

@@ -22,6 +22,9 @@ const keyTypeOptions: { label: string, value: KeyType }[] = [
   { label: 'Binary (B)', value: 'B' },
 ]
 
+// 幅の狭い画面（320px）でも読めるよう、キー名と型は縦に並べ、xs 以上で横に並べる
+const keyFieldGrid = [{ colspan: { default: 12, xs: 8 } }, { colspan: { default: 12, xs: 4 } }]
+
 const initialValues: CreateDynamoDbTableApiRequest = {
   name: '',
   partitionKey: '',
@@ -82,11 +85,11 @@ export function TableCreatePage() {
       onSubmit={submit}
       formRef={formRef}
     >
-      <Container header={<Header variant="h2">テーブルの詳細</Header>}>
+      <Container header={<Header variant="h2">テーブルの設定</Header>}>
         <SpaceBetween size="l">
           <FormField
             label="テーブル名"
-            constraintText="3〜255文字の英数字・アンダースコア・ハイフン・ドット"
+            constraintText="テーブル名は 3〜255 文字にする必要があります。有効な文字は英数字、アンダースコア (_)、ハイフン (-)、ピリオド (.) です。"
             errorText={errors.name}
           >
             <Input
@@ -102,7 +105,7 @@ export function TableCreatePage() {
             errorText={errors.partitionKey}
             stretch
           >
-            <Grid gridDefinition={[{ colspan: 8 }, { colspan: 4 }]}>
+            <Grid gridDefinition={keyFieldGrid}>
               <Input
                 value={values.partitionKey}
                 placeholder="id"
@@ -127,7 +130,7 @@ export function TableCreatePage() {
             errorText={errors.sortKey}
             stretch
           >
-            <Grid gridDefinition={[{ colspan: 8 }, { colspan: 4 }]}>
+            <Grid gridDefinition={keyFieldGrid}>
               <Input
                 value={values.sortKey ?? ''}
                 placeholder="createdAt"

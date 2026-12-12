@@ -90,7 +90,6 @@ export function ObjectUploadButton({ variant, bucketName, prefix, onUploaded }: 
       <FormModal
         visible={visible}
         header="ファイルをアップロード"
-        description={`アップロード先: ${bucketName}/${prefix}`}
         submitText="アップロード"
         submitting={submitting}
         onDismiss={() => setVisible(false)}
@@ -98,6 +97,7 @@ export function ObjectUploadButton({ variant, bucketName, prefix, onUploaded }: 
       >
         <FormField
           label="ファイル"
+          description={`選択したファイルを ${bucketName}/${prefix} にアップロードします。`}
           errorText={errorText}
         >
           <FileUpload
@@ -105,7 +105,6 @@ export function ObjectUploadButton({ variant, bucketName, prefix, onUploaded }: 
             value={files}
             multiple
             showFileSize
-            showFileLastModified
             onChange={({ detail }) => {
               setFiles(uniqueByName(detail.value))
               setErrorText(undefined)

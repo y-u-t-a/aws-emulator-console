@@ -64,7 +64,7 @@ export function BucketCreateButton({ variant, onCreated }: Props) {
       >
         <FormField
           label="バケット名"
-          constraintText="3〜63文字の英小文字・数字・ハイフン・ピリオド"
+          constraintText="バケット名は 3〜63 文字にする必要があります。有効な文字は英小文字、数字、ハイフン (-)、ピリオド (.) です。"
           errorText={errors.name}
         >
           <Input

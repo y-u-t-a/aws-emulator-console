@@ -65,7 +65,7 @@ export function FolderCreateButton({ bucketName, prefix, onCreated }: Props) {
       >
         <FormField
           label="フォルダ名"
-          constraintText="255文字以内、 &quot;/&quot; は含められません"
+          constraintText="フォルダ名は 1〜255 文字にする必要があり、スラッシュ (/) は使えません。"
           errorText={errors.folderName}
         >
           <Input
