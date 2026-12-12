@@ -1,5 +1,6 @@
 import type { PurgeSqsQueuesApiRequest, SqsQueue } from '#shared/model/sqs'
 import { apiFetch, errorMessage } from '../../utils/api'
+import { targetsLabel } from '../../utils/targetsLabel'
 import { ConfirmActionButton } from '../common/ConfirmActionButton'
 import { useNotify } from '../common/Notifications'
 
@@ -13,11 +14,11 @@ export function QueuePurgeButton({ queues, onPurged }: { queues: SqsQueue[], onP
         method: 'PATCH',
         body: { names } satisfies PurgeSqsQueuesApiRequest,
       })
-      notify({ type: 'success', header: 'メッセージをクリアしました', content: names.join(', ') })
+      notify({ type: 'success', header: `${targetsLabel('キュー', names)}のメッセージをクリアしました` })
       onPurged()
       return true
     } catch (e) {
-      notify({ type: 'error', header: 'メッセージのクリアに失敗しました', content: errorMessage(e) })
+      notify({ type: 'error', header: `${targetsLabel('キュー', names)}のメッセージをクリアできませんでした`, content: errorMessage(e) })
       return false
     }
   }

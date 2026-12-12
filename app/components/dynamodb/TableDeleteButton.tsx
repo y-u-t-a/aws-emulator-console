@@ -1,5 +1,6 @@
 import type { DeleteDynamoDbTablesApiRequest, DynamoDbTable } from '#shared/model/dynamodb'
 import { apiFetch, errorMessage } from '../../utils/api'
+import { targetsLabel } from '../../utils/targetsLabel'
 import { ConfirmActionButton } from '../common/ConfirmActionButton'
 import { useNotify } from '../common/Notifications'
 
@@ -13,11 +14,11 @@ export function TableDeleteButton({ tables, onDeleted }: { tables: DynamoDbTable
         method: 'DELETE',
         body: { names } satisfies DeleteDynamoDbTablesApiRequest,
       })
-      notify({ type: 'success', header: 'テーブルを削除しました', content: names.join(', ') })
+      notify({ type: 'success', header: `${targetsLabel('テーブル', names)}を削除しました` })
       onDeleted()
       return true
     } catch (e) {
-      notify({ type: 'error', header: 'テーブルの削除に失敗しました', content: errorMessage(e) })
+      notify({ type: 'error', header: `${targetsLabel('テーブル', names)}を削除できませんでした`, content: errorMessage(e) })
       return false
     }
   }

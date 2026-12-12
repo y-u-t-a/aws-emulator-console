@@ -47,7 +47,7 @@ export function MessageSendForm({ queueName, fifo, contentBasedDeduplication, on
           messageDeduplicationId: needsDeduplicationId ? messageDeduplicationId : undefined,
         } satisfies SendSqsMessageApiRequest,
       })
-      notify({ type: 'success', header: 'メッセージを送信しました', content: response.MessageId })
+      notify({ type: 'success', header: `メッセージを送信しました（メッセージ ID: ${response.MessageId}）` })
       reset(initialValues)
       onSent(response.MessageId)
     } catch (e) {

@@ -42,7 +42,7 @@ export function QueueCreatePage() {
           visibilityTimeout,
         } satisfies CreateSqsQueueApiRequest,
       })
-      notify({ type: 'success', header: 'キューを作成しました', content: name })
+      notify({ type: 'success', header: `キュー「${name}」を作成しました` })
       navigate('/sqs')
     } catch (e) {
       setErrorText(errorMessage(e) ?? 'キューの作成に失敗しました')

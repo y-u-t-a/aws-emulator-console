@@ -35,11 +35,11 @@ export function BucketCreateButton({ variant, onCreated }: Props) {
         method: 'POST',
         body: { name } satisfies CreateS3BucketApiRequest,
       })
-      notify({ type: 'success', header: 'バケットを作成しました', content: name })
+      notify({ type: 'success', header: `バケット「${name}」を作成しました` })
       setVisible(false)
       onCreated(name)
     } catch (e) {
-      notify({ type: 'error', header: 'バケットの作成に失敗しました', content: errorMessage(e) })
+      notify({ type: 'error', header: `バケット「${name}」を作成できませんでした`, content: errorMessage(e) })
     } finally {
       setSubmitting(false)
     }

@@ -1,5 +1,6 @@
 import type { DeleteSqsQueuesApiRequest, SqsQueue } from '#shared/model/sqs'
 import { apiFetch, errorMessage } from '../../utils/api'
+import { targetsLabel } from '../../utils/targetsLabel'
 import { ConfirmActionButton } from '../common/ConfirmActionButton'
 import { useNotify } from '../common/Notifications'
 
@@ -13,11 +14,11 @@ export function QueueDeleteButton({ queues, onDeleted }: { queues: SqsQueue[], o
         method: 'DELETE',
         body: { names } satisfies DeleteSqsQueuesApiRequest,
       })
-      notify({ type: 'success', header: 'キューを削除しました', content: names.join(', ') })
+      notify({ type: 'success', header: `${targetsLabel('キュー', names)}を削除しました` })
       onDeleted()
       return true
     } catch (e) {
-      notify({ type: 'error', header: 'キューの削除に失敗しました', content: errorMessage(e) })
+      notify({ type: 'error', header: `${targetsLabel('キュー', names)}を削除できませんでした`, content: errorMessage(e) })
       return false
     }
   }

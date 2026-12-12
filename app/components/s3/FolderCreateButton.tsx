@@ -36,11 +36,11 @@ export function FolderCreateButton({ bucketName, prefix, onCreated }: Props) {
         method: 'POST',
         body: { bucketName, prefix, folderName } satisfies CreateS3FolderApiRequest,
       })
-      notify({ type: 'success', header: 'フォルダを作成しました', content: folderName })
+      notify({ type: 'success', header: `フォルダ「${folderName}」を作成しました` })
       setVisible(false)
       onCreated(folderName)
     } catch (e) {
-      notify({ type: 'error', header: 'フォルダの作成に失敗しました', content: errorMessage(e) })
+      notify({ type: 'error', header: `フォルダ「${folderName}」を作成できませんでした`, content: errorMessage(e) })
     } finally {
       setSubmitting(false)
     }

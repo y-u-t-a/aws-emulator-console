@@ -30,6 +30,8 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       {
         id,
         ...notification,
+        // あとから追加した通知は自動では読み上げられないため、ariaRole で支援技術に伝える
+        ariaRole: notification.type === 'error' ? 'alert' : 'status',
         dismissible: true,
         dismissLabel: '閉じる',
         onDismiss: () => dismiss(id),

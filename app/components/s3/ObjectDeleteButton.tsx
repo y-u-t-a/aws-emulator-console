@@ -1,5 +1,6 @@
 import type { DeleteS3ObjectsApiRequest, S3Object } from '#shared/model/s3'
 import { apiFetch, errorMessage } from '../../utils/api'
+import { targetsLabel } from '../../utils/targetsLabel'
 import { ConfirmActionButton } from '../common/ConfirmActionButton'
 import { useNotify } from '../common/Notifications'
 
@@ -19,11 +20,11 @@ export function ObjectDeleteButton({ bucketName, objects, onDeleted }: Props) {
         method: 'DELETE',
         body: { keys } satisfies DeleteS3ObjectsApiRequest,
       })
-      notify({ type: 'success', header: 'オブジェクトを削除しました', content: keys.join(', ') })
+      notify({ type: 'success', header: `${targetsLabel('オブジェクト', keys)}を削除しました` })
       onDeleted()
       return true
     } catch (e) {
-      notify({ type: 'error', header: 'オブジェクトの削除に失敗しました', content: errorMessage(e) })
+      notify({ type: 'error', header: `${targetsLabel('オブジェクト', keys)}を削除できませんでした`, content: errorMessage(e) })
       return false
     }
   }

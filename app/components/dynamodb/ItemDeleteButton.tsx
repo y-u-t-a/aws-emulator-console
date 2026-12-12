@@ -1,5 +1,6 @@
 import type { DeleteDynamoDbItemsApiRequest, DynamoDbItem } from '#shared/model/dynamodb'
 import { apiFetch, errorMessage } from '../../utils/api'
+import { targetsLabel } from '../../utils/targetsLabel'
 import { ConfirmActionButton } from '../common/ConfirmActionButton'
 import { useNotify } from '../common/Notifications'
 import { extractKey, itemKeyLabel, type KeySchema } from './itemKey'
@@ -21,11 +22,11 @@ export function ItemDeleteButton({ tableName, items, keySchema, onDeleted }: Pro
         method: 'DELETE',
         body: { keys: items.map(item => extractKey(item, keySchema)) } satisfies DeleteDynamoDbItemsApiRequest,
       })
-      notify({ type: 'success', header: 'アイテムを削除しました', content: `${items.length} 件` })
+      notify({ type: 'success', header: `${targetsLabel('アイテム', labels)}を削除しました` })
       onDeleted()
       return true
     } catch (e) {
-      notify({ type: 'error', header: 'アイテムの削除に失敗しました', content: errorMessage(e) })
+      notify({ type: 'error', header: `${targetsLabel('アイテム', labels)}を削除できませんでした`, content: errorMessage(e) })
       return false
     }
   }

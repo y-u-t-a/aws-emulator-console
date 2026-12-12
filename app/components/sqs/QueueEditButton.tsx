@@ -32,11 +32,11 @@ export function QueueEditButton({ queueName, visibilityTimeout, onUpdated }: Pro
         method: 'PATCH',
         body: { visibilityTimeout: output.visibilityTimeout } satisfies UpdateSqsQueueApiRequest,
       })
-      notify({ type: 'success', header: 'キュー設定を更新しました' })
+      notify({ type: 'success', header: `キュー「${queueName}」の設定を更新しました` })
       setVisible(false)
       onUpdated()
     } catch (e) {
-      notify({ type: 'error', header: 'キュー設定の更新に失敗しました', content: errorMessage(e) })
+      notify({ type: 'error', header: `キュー「${queueName}」の設定を更新できませんでした`, content: errorMessage(e) })
     } finally {
       setSubmitting(false)
     }

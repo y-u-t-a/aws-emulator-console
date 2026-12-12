@@ -3,6 +3,7 @@ import Button from '@cloudscape-design/components/button'
 import FileUpload, { type FileUploadProps } from '@cloudscape-design/components/file-upload'
 import FormField from '@cloudscape-design/components/form-field'
 import { apiFetch } from '../../utils/api'
+import { targetsLabel } from '../../utils/targetsLabel'
 import { FormModal } from '../common/FormModal'
 import { useNotify } from '../common/Notifications'
 
@@ -62,12 +63,12 @@ export function ObjectUploadButton({ variant, bucketName, prefix, onUploaded }: 
     setSubmitting(false)
 
     if (succeeded.length > 0) {
-      notify({ type: 'success', header: 'ファイルをアップロードしました', content: succeeded.join(', ') })
+      notify({ type: 'success', header: `${targetsLabel('ファイル', succeeded)}をアップロードしました` })
     }
     if (failed.length > 0) {
       notify({
         type: 'error',
-        header: 'ファイルのアップロードに失敗しました',
+        header: `${targetsLabel('ファイル', failed.map(f => f.name))}をアップロードできませんでした`,
         content: failed.map(f => `${f.name}: ${f.message}`).join('\n'),
       })
       setFiles(prev => prev.filter(f => failed.some(x => x.name === f.name)))

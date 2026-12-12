@@ -62,7 +62,7 @@ export function TableCreatePage() {
           sortKeyType: sortKey ? sortKeyType : undefined,
         } satisfies CreateDynamoDbTableApiRequest,
       })
-      notify({ type: 'success', header: 'テーブルを作成しました', content: name })
+      notify({ type: 'success', header: `テーブル「${name}」を作成しました` })
       navigate('/dynamodb')
     } catch (e) {
       setErrorText(errorMessage(e) ?? 'テーブルの作成に失敗しました')
