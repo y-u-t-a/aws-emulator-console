@@ -36,7 +36,8 @@ test.describe('SQS', () => {
     await page.getByRole('button', { name: 'メッセージを送信' }).click()
     await expect(page.getByText('メッセージを送信しました')).toBeVisible()
 
-    await page.getByRole('button', { name: 'メッセージを受信' }).click()
+    // 受信したメッセージがないときは、空の状態にも同じ文言のボタンが表示される
+    await page.getByRole('button', { name: 'メッセージを受信' }).first().click()
 
     await expect(page.locator('pre').filter({ hasText: messageBody })).toBeVisible()
   })

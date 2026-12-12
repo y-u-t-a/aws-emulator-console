@@ -8,7 +8,7 @@ import SpaceBetween from '@cloudscape-design/components/space-between'
 import type { SqsMessage, SqsQueueDetail } from '#shared/model/sqs'
 import { RefreshButton } from '../../components/common/RefreshButton'
 import { MessageList } from '../../components/sqs/MessageList'
-import { MessageReceiveControls } from '../../components/sqs/MessageReceiveControls'
+import { MessageReceiveButton, MessageReceiveControls, useMessageReceiver } from '../../components/sqs/MessageReceiveControls'
 import { MessageSendForm } from '../../components/sqs/MessageSendForm'
 import { QueueEditButton } from '../../components/sqs/QueueEditButton'
 import { QueueTypeBadge } from '../../components/sqs/QueueTypeBadge'
@@ -19,6 +19,10 @@ export function QueueDetailPage() {
   const { queueName = '' } = useParams()
   const { data: queue, error, loading, refresh } = useFetch<SqsQueueDetail>(`/api/sqs/${encodeURIComponent(queueName)}`)
   const [messages, setMessages] = useState<SqsMessage[]>([])
+  const receiver = useMessageReceiver(queueName, (received) => {
+    setMessages(received)
+    refresh()
+  })
 
   return (
     <SpaceBetween size="m">
@@ -91,15 +95,8 @@ export function QueueDetailPage() {
                 messages={messages}
                 onMessagesChange={setMessages}
                 onDeleted={refresh}
-                actions={(
-                  <MessageReceiveControls
-                    queueName={queueName}
-                    onReceived={(received) => {
-                      setMessages(received)
-                      refresh()
-                    }}
-                  />
-                )}
+                actions={<MessageReceiveControls receiver={receiver} />}
+                emptyAction={<MessageReceiveButton receiver={receiver} />}
               />
             </SpaceBetween>
           )}
