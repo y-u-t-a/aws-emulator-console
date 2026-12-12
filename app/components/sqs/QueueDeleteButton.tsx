@@ -24,11 +24,13 @@ export function QueueDeleteButton({ queues, onDeleted }: { queues: SqsQueue[], o
 
   return (
     <ConfirmActionButton
-      buttonText="キュー削除"
-      header="SQSキュー削除"
-      description="以下のキューを削除します。キュー内のメッセージもすべて失われます。よろしいですか？"
+      buttonText="削除"
+      header="キューの削除"
+      question="以下のキューを完全に削除しますか？"
       targets={names}
+      consequence="キュー内のメッセージもすべて削除されます。"
       confirmText="削除"
+      requireConfirmationInput
       disabled={names.length === 0}
       onConfirm={deleteQueues}
     />

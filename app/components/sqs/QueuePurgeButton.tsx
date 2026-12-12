@@ -24,11 +24,13 @@ export function QueuePurgeButton({ queues, onPurged }: { queues: SqsQueue[], onP
 
   return (
     <ConfirmActionButton
-      buttonText="メッセージクリア"
-      header="SQSキューのメッセージクリア"
-      description="以下のキューのメッセージをすべて削除します。処理中のメッセージも消えます。よろしいですか？"
+      buttonText="メッセージをクリア"
+      header="メッセージのクリア"
+      question="以下のキューのメッセージをすべて削除しますか？"
       targets={names}
+      consequence="処理中のメッセージも削除されます。"
       confirmText="クリア"
+      requireConfirmationInput
       disabled={names.length === 0}
       onConfirm={purgeQueues}
     />

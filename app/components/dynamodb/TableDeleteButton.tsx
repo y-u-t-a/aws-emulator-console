@@ -24,11 +24,13 @@ export function TableDeleteButton({ tables, onDeleted }: { tables: DynamoDbTable
 
   return (
     <ConfirmActionButton
-      buttonText="テーブル削除"
-      header="DynamoDB テーブル削除"
-      description="以下のテーブルを削除します。テーブル内のアイテムもすべて失われます。よろしいですか？"
+      buttonText="削除"
+      header="テーブルの削除"
+      question="以下のテーブルを完全に削除しますか？"
       targets={names}
+      consequence="テーブル内のアイテムもすべて削除されます。"
       confirmText="削除"
+      requireConfirmationInput
       disabled={names.length === 0}
       onConfirm={deleteTables}
     />

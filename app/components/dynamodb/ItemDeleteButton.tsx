@@ -32,8 +32,8 @@ export function ItemDeleteButton({ tableName, items, keySchema, onDeleted }: Pro
   return (
     <ConfirmActionButton
       buttonText="削除"
-      header="アイテム削除"
-      description="以下のアイテムを削除します。よろしいですか？"
+      header="アイテムの削除"
+      question="以下のアイテムを完全に削除しますか？"
       targets={items.map(item => itemKeyLabel(item, keySchema))}
       confirmText="削除"
       disabled={items.length === 0}

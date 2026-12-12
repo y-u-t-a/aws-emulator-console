@@ -12,6 +12,12 @@ async function createBucket(page: Page, bucketName: string) {
   await expect(page.getByRole('link', { name: bucketName })).toBeVisible()
 }
 
+async function confirmDeletion(page: Page) {
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('textbox').fill('confirm')
+  await dialog.getByRole('button', { name: '削除' }).click()
+}
+
 async function navigateToBucket(page: Page, bucketName: string) {
   await page.getByRole('link', { name: bucketName }).click()
   await expect(page).toHaveURL(`/s3/${bucketName}`)
@@ -64,8 +70,8 @@ test.describe('S3', () => {
     await createBucket(page, bucketName)
 
     await page.getByRole('checkbox', { name: `${bucketName} を選択` }).check()
-    await page.getByRole('button', { name: 'バケット削除' }).click()
-    await page.getByRole('dialog').getByRole('button', { name: '削除' }).click()
+    await page.getByRole('button', { name: '削除', exact: true }).click()
+    await confirmDeletion(page)
 
     await expect(page.getByRole('link', { name: bucketName })).not.toBeVisible()
   })

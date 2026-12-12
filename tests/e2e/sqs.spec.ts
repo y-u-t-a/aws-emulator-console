@@ -46,8 +46,10 @@ test.describe('SQS', () => {
     await createQueue(page, queueName)
 
     await page.getByRole('checkbox', { name: `${queueName} を選択` }).check()
-    await page.getByRole('button', { name: 'キュー削除' }).click()
-    await page.getByRole('dialog').getByRole('button', { name: '削除' }).click()
+    await page.getByRole('button', { name: '削除', exact: true }).click()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByRole('textbox').fill('confirm')
+    await dialog.getByRole('button', { name: '削除' }).click()
 
     await expect(page.getByRole('link', { name: queueName })).not.toBeVisible()
   })
