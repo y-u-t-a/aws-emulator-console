@@ -81,7 +81,6 @@ export function ObjectUploadButton({ variant, bucketName, prefix, onUploaded }: 
   return (
     <>
       <Button
-        iconName="upload"
         variant={variant}
         onClick={open}
       >

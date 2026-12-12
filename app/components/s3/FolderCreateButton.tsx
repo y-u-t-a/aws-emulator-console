@@ -48,10 +48,7 @@ export function FolderCreateButton({ bucketName, prefix, onCreated }: Props) {
 
   return (
     <>
-      <Button
-        iconName="folder"
-        onClick={open}
-      >
+      <Button onClick={open}>
         フォルダを作成
       </Button>
       <FormModal

@@ -69,7 +69,6 @@ export function MessageSendForm({ queueName, fifo, contentBasedDeduplication, on
           actions={(
             <Button
               variant="primary"
-              iconName="send"
               loading={submitting}
             >
               メッセージを送信

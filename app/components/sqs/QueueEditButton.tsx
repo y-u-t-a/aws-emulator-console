@@ -44,10 +44,7 @@ export function QueueEditButton({ queueName, visibilityTimeout, onUpdated }: Pro
 
   return (
     <>
-      <Button
-        iconName="settings"
-        onClick={open}
-      >
+      <Button onClick={open}>
         編集
       </Button>
       <FormModal
