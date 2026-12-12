@@ -13,10 +13,15 @@ export const scanDynamoDbItemsApiRequestSchema = v.object({
 
 export const queryDynamoDbItemsApiRequestSchema = v.object({
   partitionKeyName: v.pipe(v.string(), v.minLength(1)),
-  partitionKeyValue: v.pipe(v.string(), v.minLength(1)),
+  partitionKeyValue: v.pipe(v.string(), v.minLength(1, 'パーティションキーの値を入力してください')),
   sortKeyName: v.optional(v.string()),
   sortKeyValue: v.optional(v.string()),
-  limit: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(1000)),
+  limit: v.pipe(
+    v.number('取得件数上限を入力してください'),
+    v.integer('取得件数上限は整数で指定してください'),
+    v.minValue(1, '取得件数上限は1〜1000で指定してください'),
+    v.maxValue(1000, '取得件数上限は1〜1000で指定してください'),
+  ),
 })
 
 export const deleteDynamoDbItemsApiRequestSchema = v.object({

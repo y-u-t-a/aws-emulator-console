@@ -5,7 +5,9 @@ import FormField from '@cloudscape-design/components/form-field'
 import Header from '@cloudscape-design/components/header'
 import Input from '@cloudscape-design/components/input'
 import SpaceBetween from '@cloudscape-design/components/space-between'
+import { queryDynamoDbItemsApiRequestSchema } from '#shared/schema/dynamodb'
 import type { DynamoDbItem, QueryDynamoDbItemsApiRequest } from '#shared/model/dynamodb'
+import { useValibotForm } from '../../hooks/useValibotForm'
 import { apiFetch } from '../../utils/api'
 import { ItemDeleteButton } from './ItemDeleteButton'
 import { ItemTable } from './ItemTable'
@@ -19,16 +21,20 @@ type Props = {
 }
 
 export function ItemQueryPanel({ tableName, partitionKeyName, sortKeyName, keySchema }: Props) {
-  const [partitionKeyValue, setPartitionKeyValue] = useState('')
-  const [sortKeyValue, setSortKeyValue] = useState('')
-  const [limit, setLimit] = useState('100')
+  const { values, setField, errors, blur, handleSubmit } = useValibotForm(queryDynamoDbItemsApiRequestSchema, {
+    partitionKeyName,
+    partitionKeyValue: '',
+    sortKeyName,
+    sortKeyValue: '',
+    limit: 100,
+  })
 
   const [items, setItems] = useState<DynamoDbItem[]>([])
   const [selected, setSelected] = useState<DynamoDbItem[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string>()
 
-  async function execute() {
+  async function query(request: QueryDynamoDbItemsApiRequest) {
     setLoading(true)
     setError(undefined)
     setSelected([])
@@ -36,11 +42,9 @@ export function ItemQueryPanel({ tableName, partitionKeyName, sortKeyName, keySc
       setItems(await apiFetch<DynamoDbItem[]>(`/api/dynamodb/${encodeURIComponent(tableName)}/items/query`, {
         method: 'POST',
         body: {
-          partitionKeyName,
-          partitionKeyValue,
-          sortKeyName: sortKeyName || undefined,
-          sortKeyValue: sortKeyValue || undefined,
-          limit: Math.min(Math.max(Math.trunc(Number(limit)) || 1, 1), 1000),
+          ...request,
+          sortKeyName: request.sortKeyName || undefined,
+          sortKeyValue: request.sortKeyValue || undefined,
         } satisfies QueryDynamoDbItemsApiRequest,
       }))
     } catch (e) {
@@ -49,6 +53,8 @@ export function ItemQueryPanel({ tableName, partitionKeyName, sortKeyName, keySc
       setLoading(false)
     }
   }
+
+  const execute = handleSubmit(query)
 
   return (
     <SpaceBetween size="m">
@@ -84,36 +90,43 @@ export function ItemQueryPanel({ tableName, partitionKeyName, sortKeyName, keySc
             size="xs"
             alignItems="end"
           >
-            <FormField label={`${partitionKeyName}（パーティションキー）`}>
+            <FormField
+              label={`${partitionKeyName}（パーティションキー）`}
+              errorText={errors.partitionKeyValue}
+            >
               <Input
                 name={partitionKeyName}
-                value={partitionKeyValue}
+                value={values.partitionKeyValue}
                 placeholder={partitionKeyName}
-                onChange={({ detail }) => setPartitionKeyValue(detail.value)}
+                onChange={({ detail }) => setField('partitionKeyValue', detail.value)}
+                onBlur={() => blur('partitionKeyValue')}
               />
             </FormField>
             {sortKeyName && (
               <FormField label={`${sortKeyName}（ソートキー・省略可）`}>
                 <Input
-                  value={sortKeyValue}
+                  value={values.sortKeyValue ?? ''}
                   placeholder={sortKeyName}
-                  onChange={({ detail }) => setSortKeyValue(detail.value)}
+                  onChange={({ detail }) => setField('sortKeyValue', detail.value)}
                 />
               </FormField>
             )}
-            <FormField label="取得件数上限">
+            <FormField
+              label="取得件数上限"
+              errorText={errors.limit}
+            >
               <Input
                 type="number"
                 inputMode="numeric"
-                value={limit}
-                onChange={({ detail }) => setLimit(detail.value)}
+                value={Number.isNaN(values.limit) ? '' : String(values.limit)}
+                onChange={({ detail }) => setField('limit', detail.value === '' ? Number.NaN : Number(detail.value))}
+                onBlur={() => blur('limit')}
               />
             </FormField>
             <Button
               variant="primary"
               loading={loading}
-              disabled={!partitionKeyValue}
-              onClick={execute}
+              onClick={() => execute()}
             >
               Query 実行
             </Button>

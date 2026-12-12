@@ -2,15 +2,12 @@ import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import AttributeEditor from '@cloudscape-design/components/attribute-editor'
 import Box from '@cloudscape-design/components/box'
-import Button from '@cloudscape-design/components/button'
 import Container from '@cloudscape-design/components/container'
 import ContentLayout from '@cloudscape-design/components/content-layout'
-import Form from '@cloudscape-design/components/form'
 import Grid from '@cloudscape-design/components/grid'
 import Header from '@cloudscape-design/components/header'
 import Input from '@cloudscape-design/components/input'
 import Select from '@cloudscape-design/components/select'
-import SpaceBetween from '@cloudscape-design/components/space-between'
 import { createDynamoDbItemFormSchema } from '#shared/schema/dynamodb'
 import type {
   DynamoDbItem,
@@ -19,9 +16,9 @@ import type {
   DynamoDbTableDetail,
   PutDynamoDbItemApiRequest,
 } from '#shared/model/dynamodb'
+import { CreatePageForm } from '../../components/common/CreatePageForm'
 import { useNotify } from '../../components/common/Notifications'
 import { useFetch } from '../../hooks/useFetch'
-import { useFollow } from '../../hooks/useFollow'
 import { useValibotForm } from '../../hooks/useValibotForm'
 import { apiFetch, errorMessage } from '../../utils/api'
 import { dynamoDbTablePath } from '../../utils/paths'
@@ -52,17 +49,16 @@ function toItem(fields: DynamoDbItemField[]): DynamoDbItem {
 
 function ItemCreateForm({ tableName, table }: { tableName: string, table: DynamoDbTableDetail }) {
   const navigate = useNavigate()
-  const follow = useFollow()
   const notify = useNotify()
   const [submitting, setSubmitting] = useState(false)
+  const [errorText, setErrorText] = useState<string>()
 
+  // キー属性の行は、キー名の変更と行の削除をできなくしている
   const keyNames = new Set(table.KeySchema.map(k => k.AttributeName))
   const { values, setValues, errors, blur, reset, handleSubmit } = useValibotForm(createDynamoDbItemFormSchema, {
     fields: table.KeySchema.map(k => ({ key: k.AttributeName, type: 'S' as const, value: '' })),
   })
   const fields = values.fields
-
-  const canSubmit = fields.length > 0 && [...keyNames].every(k => fields.some(f => f.key === k))
 
   function removeField(index: number) {
     // エラーの表示は行の添字で管理しているため、行がずれる前の表示を消す
@@ -81,6 +77,7 @@ function ItemCreateForm({ tableName, table }: { tableName: string, table: Dynamo
 
   const submit = handleSubmit(async (output) => {
     setSubmitting(true)
+    setErrorText(undefined)
     try {
       await apiFetch(`/api/dynamodb/${encodeURIComponent(tableName)}/items`, {
         method: 'POST',
@@ -89,105 +86,87 @@ function ItemCreateForm({ tableName, table }: { tableName: string, table: Dynamo
       notify({ type: 'success', header: 'アイテムを作成しました' })
       navigate(dynamoDbTablePath(tableName))
     } catch (e) {
-      notify({ type: 'error', header: 'アイテムの作成に失敗しました', content: errorMessage(e) })
+      setErrorText(errorMessage(e) ?? 'アイテムの作成に失敗しました')
     } finally {
       setSubmitting(false)
     }
   })
 
   return (
-    <form onSubmit={submit}>
-      <Form
-        actions={(
-          <SpaceBetween
-            direction="horizontal"
-            size="xs"
-          >
-            <Button
-              variant="link"
-              formAction="none"
-              href={dynamoDbTablePath(tableName)}
-              onFollow={follow}
-            >
-              キャンセル
-            </Button>
-            <Button
-              variant="primary"
-              loading={submitting}
-              disabled={!canSubmit}
-            >
-              作成
-            </Button>
-          </SpaceBetween>
-        )}
-      >
-        <Grid gridDefinition={[{ colspan: { default: 12, m: 8 } }, { colspan: { default: 12, m: 4 } }]}>
-          <Container header={<Header variant="h2">フィールド</Header>}>
-            <AttributeEditor
-              items={fields}
-              addButtonText="フィールド追加"
-              removeButtonText="削除"
-              removeButtonAriaLabel={field => `${field.key || 'フィールド'} を削除`}
-              isItemRemovable={field => !keyNames.has(field.key)}
-              onAddButtonClick={() => setValues(prev => ({ fields: [...prev.fields, { key: '', type: 'S', value: '' }] }))}
-              onRemoveButtonClick={({ detail }) => removeField(detail.itemIndex)}
-              empty="フィールドがありません"
-              definition={[
-                {
-                  label: 'キー名',
-                  control: (field, index) => (
-                    <Input
-                      value={field.key}
-                      placeholder="キー名"
-                      disabled={keyNames.has(field.key)}
-                      onChange={({ detail }) => updateField(index, { key: detail.value })}
-                      onBlur={() => blur(`fields.${index}.key`)}
-                    />
-                  ),
-                  errorText: (_, index) => errors[`fields.${index}.key`],
-                },
-                {
-                  label: '型',
-                  control: (field, index) => (
-                    <Select
-                      selectedOption={typeOptions.find(option => option.value === field.type) ?? null}
-                      options={typeOptions}
-                      onChange={({ detail }) => updateField(index, { type: detail.selectedOption.value as DynamoDbItemFieldType })}
-                    />
-                  ),
-                },
-                {
-                  label: '値',
-                  control: (field, index) => field.type === 'BOOL'
-                    ? (
-                        <Select
-                          selectedOption={boolOptions.find(option => option.value === field.value) ?? null}
-                          options={boolOptions}
-                          placeholder="選択してください"
-                          onChange={({ detail }) => updateField(index, { value: detail.selectedOption.value ?? '' })}
-                        />
-                      )
-                    : (
-                        <Input
-                          name={field.key || undefined}
-                          value={field.value}
-                          placeholder={field.type === 'N' ? '0' : field.type === 'NULL' ? 'null' : '値'}
-                          readOnly={field.type === 'NULL'}
-                          onChange={({ detail }) => updateField(index, { value: detail.value })}
-                          onBlur={() => blur(`fields.${index}.value`)}
-                        />
-                      ),
-                  errorText: (_, index) => errors[`fields.${index}.value`],
-                },
-              ]}
-            />
-          </Container>
-          <Container header={<Header variant="h2">JSON プレビュー</Header>}>
-            <Box variant="pre">{JSON.stringify(toItem(fields), null, 2)}</Box>
-          </Container>
-        </Grid>
-      </Form>
-    </form>
+    <CreatePageForm
+      title="アイテム作成"
+      cancelHref={dynamoDbTablePath(tableName)}
+      submitText="作成"
+      submitting={submitting}
+      errorText={errorText}
+      onSubmit={submit}
+    >
+      <Grid gridDefinition={[{ colspan: { default: 12, m: 8 } }, { colspan: { default: 12, m: 4 } }]}>
+        <Container header={<Header variant="h2">フィールド</Header>}>
+          <AttributeEditor
+            items={fields}
+            addButtonText="フィールド追加"
+            removeButtonText="削除"
+            removeButtonAriaLabel={field => `${field.key || 'フィールド'} を削除`}
+            isItemRemovable={field => !keyNames.has(field.key)}
+            onAddButtonClick={() => setValues(prev => ({ fields: [...prev.fields, { key: '', type: 'S', value: '' }] }))}
+            onRemoveButtonClick={({ detail }) => removeField(detail.itemIndex)}
+            empty="フィールドがありません"
+            definition={[
+              {
+                label: 'キー名',
+                control: (field, index) => (
+                  <Input
+                    value={field.key}
+                    placeholder="キー名"
+                    disabled={keyNames.has(field.key)}
+                    onChange={({ detail }) => updateField(index, { key: detail.value })}
+                    onBlur={() => blur(`fields.${index}.key`)}
+                  />
+                ),
+                errorText: (_, index) => errors[`fields.${index}.key`],
+              },
+              {
+                label: '型',
+                control: (field, index) => (
+                  <Select
+                    selectedOption={typeOptions.find(option => option.value === field.type) ?? null}
+                    options={typeOptions}
+                    onChange={({ detail }) => updateField(index, { type: detail.selectedOption.value as DynamoDbItemFieldType })}
+                  />
+                ),
+              },
+              {
+                label: '値',
+                control: (field, index) => field.type === 'BOOL'
+                  ? (
+                      <Select
+                        selectedOption={boolOptions.find(option => option.value === field.value) ?? null}
+                        options={boolOptions}
+                        placeholder="選択してください"
+                        onChange={({ detail }) => updateField(index, { value: detail.selectedOption.value ?? '' })}
+                      />
+                    )
+                  : (
+                      <Input
+                        name={field.key || undefined}
+                        value={field.value}
+                        placeholder={field.type === 'N' ? '0' : field.type === 'NULL' ? 'null' : '値'}
+                        readOnly={field.type === 'NULL'}
+                        onChange={({ detail }) => updateField(index, { value: detail.value })}
+                        onBlur={() => blur(`fields.${index}.value`)}
+                      />
+                    ),
+                errorText: (_, index) => errors[`fields.${index}.value`],
+              },
+            ]}
+          />
+        </Container>
+        <Container header={<Header variant="h2">JSON プレビュー</Header>}>
+          <Box variant="pre">{JSON.stringify(toItem(fields), null, 2)}</Box>
+        </Container>
+      </Grid>
+    </CreatePageForm>
   )
 }
 
@@ -195,15 +174,16 @@ export function ItemCreatePage() {
   const { tableName = '' } = useParams()
   const { data: table } = useFetch<DynamoDbTableDetail>(`/api/dynamodb/${encodeURIComponent(tableName)}`)
 
+  // キー属性の初期行を作るため、テーブル情報の取得を待ってからフォームを表示する
+  if (!table) {
+    return <ContentLayout header={<Header variant="h1">アイテム作成</Header>} />
+  }
+
   return (
-    <ContentLayout header={<Header variant="h1">アイテム作成</Header>}>
-      {table && (
-        <ItemCreateForm
-          key={table.Name}
-          tableName={tableName}
-          table={table}
-        />
-      )}
-    </ContentLayout>
+    <ItemCreateForm
+      key={table.Name}
+      tableName={tableName}
+      table={table}
+    />
   )
 }

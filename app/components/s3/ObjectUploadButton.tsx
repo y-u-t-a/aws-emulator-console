@@ -26,15 +26,20 @@ export function ObjectUploadButton({ bucketName, prefix, onUploaded }: Props) {
   const [visible, setVisible] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [files, setFiles] = useState<File[]>([])
+  const [errorText, setErrorText] = useState<string>()
 
   function open() {
     setFiles([])
+    setErrorText(undefined)
     setVisible(true)
   }
 
   async function upload(event?: FormEvent) {
     event?.preventDefault()
-    if (files.length === 0) return
+    if (files.length === 0) {
+      setErrorText('アップロードするファイルを選択してください')
+      return
+    }
     setSubmitting(true)
     const succeeded: string[] = []
     const failed: { name: string, message: string }[] = []
@@ -82,17 +87,22 @@ export function ObjectUploadButton({ bucketName, prefix, onUploaded }: Props) {
         description={`アップロード先: ${bucketName}/${prefix}`}
         submitText="アップロード"
         submitting={submitting}
-        submitDisabled={files.length === 0}
         onDismiss={() => setVisible(false)}
         onSubmit={upload}
       >
-        <FormField label="ファイル">
+        <FormField
+          label="ファイル"
+          errorText={errorText}
+        >
           <FileUpload
             value={files}
             multiple
             showFileSize
             showFileLastModified
-            onChange={({ detail }) => setFiles(uniqueByName(detail.value))}
+            onChange={({ detail }) => {
+              setFiles(uniqueByName(detail.value))
+              setErrorText(undefined)
+            }}
           />
         </FormField>
       </FormModal>

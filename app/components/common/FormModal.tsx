@@ -10,14 +10,13 @@ type Props = {
   description?: string
   submitText: string
   submitting: boolean
-  submitDisabled?: boolean
   onDismiss: () => void
   onSubmit: (event?: FormEvent) => void
   children: ReactNode
 }
 
 // フッターはフォームの外に描画されるため、送信ボタンは onSubmit を直接呼ぶ。Enter キーでの送信はフォームの submit イベントで受ける
-export function FormModal({ visible, header, description, submitText, submitting, submitDisabled, onDismiss, onSubmit, children }: Props) {
+export function FormModal({ visible, header, description, submitText, submitting, onDismiss, onSubmit, children }: Props) {
   return (
     <Modal
       visible={visible}
@@ -41,7 +40,6 @@ export function FormModal({ visible, header, description, submitText, submitting
               variant="primary"
               formAction="none"
               loading={submitting}
-              disabled={submitDisabled}
               onClick={() => onSubmit()}
             >
               {submitText}
