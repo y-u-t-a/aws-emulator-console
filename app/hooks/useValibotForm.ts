@@ -1,9 +1,10 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import * as v from 'valibot'
 
 // Valibot スキーマでフォームの値を検証する（Cloudscape の Validation パターン）。
 // 入力欄のエラーは、その欄から離れたとき（blur）と送信時に表示を始める。
-// エラーを表示中の欄は、入力のたびに検証し直す
+// エラーを表示中の欄は、入力のたびに検証し直す。
+// 送信時にエラーがあれば、formRef を渡したフォームの中で最初のエラー欄にフォーカスを移す
 export function useValibotForm<TSchema extends v.GenericSchema>(
   schema: TSchema,
   initialValues: v.InferInput<TSchema>,
@@ -11,6 +12,17 @@ export function useValibotForm<TSchema extends v.GenericSchema>(
   const [values, setValues] = useState(initialValues)
   // エラーを表示する入力欄のパス（例: 'name', 'fields.0.value'）
   const [visiblePaths, setVisiblePaths] = useState<ReadonlySet<string>>(new Set())
+  const formRef = useRef<HTMLFormElement>(null)
+  // 送信に失敗した回数。エラーが描画されたあとにフォーカスを移すきっかけにする
+  const [failedSubmitCount, setFailedSubmitCount] = useState(0)
+
+  useEffect(() => {
+    if (failedSubmitCount === 0) return
+    // Cloudscape の入力部品は、FormField にエラーがあると aria-invalid="true" になる
+    const firstInvalid = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')
+    firstInvalid?.scrollIntoView({ block: 'center' })
+    firstInvalid?.focus()
+  }, [failedSubmitCount])
 
   const result = useMemo(() => v.safeParse(schema, values), [schema, values])
 
@@ -54,9 +66,11 @@ export function useValibotForm<TSchema extends v.GenericSchema>(
       setVisiblePaths(new Set(Object.keys(allErrors)))
       if (result.success) {
         void onValid(result.output)
+      } else {
+        setFailedSubmitCount(count => count + 1)
       }
     }
   }
 
-  return { values, setValues, setField, errors, blur, reset, handleSubmit }
+  return { values, setValues, setField, errors, blur, reset, handleSubmit, formRef }
 }

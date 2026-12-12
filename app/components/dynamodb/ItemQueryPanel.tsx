@@ -20,7 +20,7 @@ type Props = {
 }
 
 export function ItemQueryPanel({ tableName, partitionKeyName, sortKeyName, keySchema }: Props) {
-  const { values, setField, errors, blur, handleSubmit } = useValibotForm(queryDynamoDbItemsApiRequestSchema, {
+  const { values, setField, errors, blur, handleSubmit, formRef } = useValibotForm(queryDynamoDbItemsApiRequestSchema, {
     partitionKeyName,
     partitionKeyValue: '',
     sortKeyName,
@@ -79,51 +79,53 @@ export function ItemQueryPanel({ tableName, partitionKeyName, sortKeyName, keySc
         </Header>
       )}
       filter={(
-        <SpaceBetween
-          direction="horizontal"
-          size="xs"
-          alignItems="end"
+        <form
+          ref={formRef}
+          onSubmit={execute}
         >
-          <FormField
-            label={`${partitionKeyName}（パーティションキー）`}
-            errorText={errors.partitionKeyValue}
+          <SpaceBetween
+            direction="horizontal"
+            size="xs"
+            alignItems="end"
           >
-            <Input
-              name={partitionKeyName}
-              value={values.partitionKeyValue}
-              placeholder={partitionKeyName}
-              onChange={({ detail }) => setField('partitionKeyValue', detail.value)}
-              onBlur={() => blur('partitionKeyValue')}
-            />
-          </FormField>
-          {sortKeyName && (
-            <FormField label={`${sortKeyName}（ソートキー・省略可）`}>
+            <FormField
+              label={`${partitionKeyName}（パーティションキー）`}
+              errorText={errors.partitionKeyValue}
+            >
               <Input
-                value={values.sortKeyValue ?? ''}
-                placeholder={sortKeyName}
-                onChange={({ detail }) => setField('sortKeyValue', detail.value)}
+                name={partitionKeyName}
+                value={values.partitionKeyValue}
+                placeholder={partitionKeyName}
+                onChange={({ detail }) => setField('partitionKeyValue', detail.value)}
+                onBlur={() => blur('partitionKeyValue')}
               />
             </FormField>
-          )}
-          <FormField
-            label="取得件数上限"
-            errorText={errors.limit}
-          >
-            <Input
-              type="number"
-              inputMode="numeric"
-              value={Number.isNaN(values.limit) ? '' : String(values.limit)}
-              onChange={({ detail }) => setField('limit', detail.value === '' ? Number.NaN : Number(detail.value))}
-              onBlur={() => blur('limit')}
-            />
-          </FormField>
-          <Button
-            loading={loading}
-            onClick={() => execute()}
-          >
-            Query 実行
-          </Button>
-        </SpaceBetween>
+            {sortKeyName && (
+              <FormField label={`${sortKeyName}（ソートキー・省略可）`}>
+                <Input
+                  value={values.sortKeyValue ?? ''}
+                  placeholder={sortKeyName}
+                  onChange={({ detail }) => setField('sortKeyValue', detail.value)}
+                />
+              </FormField>
+            )}
+            <FormField
+              label="取得件数上限"
+              errorText={errors.limit}
+            >
+              <Input
+                type="number"
+                inputMode="numeric"
+                value={Number.isNaN(values.limit) ? '' : String(values.limit)}
+                onChange={({ detail }) => setField('limit', detail.value === '' ? Number.NaN : Number(detail.value))}
+                onBlur={() => blur('limit')}
+              />
+            </FormField>
+            <Button loading={loading}>
+              Query 実行
+            </Button>
+          </SpaceBetween>
+        </form>
       )}
     />
   )

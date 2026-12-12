@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import Button from '@cloudscape-design/components/button'
-import FileUpload from '@cloudscape-design/components/file-upload'
+import FileUpload, { type FileUploadProps } from '@cloudscape-design/components/file-upload'
 import FormField from '@cloudscape-design/components/form-field'
 import { apiFetch } from '../../utils/api'
 import { FormModal } from '../common/FormModal'
@@ -29,6 +29,7 @@ export function ObjectUploadButton({ variant, bucketName, prefix, onUploaded }: 
   const [submitting, setSubmitting] = useState(false)
   const [files, setFiles] = useState<File[]>([])
   const [errorText, setErrorText] = useState<string>()
+  const fileUploadRef = useRef<FileUploadProps.Ref>(null)
 
   function open() {
     setFiles([])
@@ -40,6 +41,8 @@ export function ObjectUploadButton({ variant, bucketName, prefix, onUploaded }: 
     event?.preventDefault()
     if (files.length === 0) {
       setErrorText('アップロードするファイルを選択してください')
+      // Validation パターンに合わせ、エラーのある欄にフォーカスを移す
+      fileUploadRef.current?.focus()
       return
     }
     setSubmitting(true)
@@ -97,6 +100,7 @@ export function ObjectUploadButton({ variant, bucketName, prefix, onUploaded }: 
           errorText={errorText}
         >
           <FileUpload
+            ref={fileUploadRef}
             value={files}
             multiple
             showFileSize

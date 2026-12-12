@@ -19,7 +19,7 @@ export function FolderCreateButton({ bucketName, prefix, onCreated }: Props) {
   const notify = useNotify()
   const [visible, setVisible] = useState(false)
   const [submitting, setSubmitting] = useState(false)
-  const { values, setField, errors, blur, reset, handleSubmit } = useValibotForm(
+  const { values, setField, errors, blur, reset, handleSubmit, formRef } = useValibotForm(
     createS3FolderApiRequestSchema,
     { bucketName, prefix, folderName: '' },
   )
@@ -61,6 +61,7 @@ export function FolderCreateButton({ bucketName, prefix, onCreated }: Props) {
         submitting={submitting}
         onDismiss={() => setVisible(false)}
         onSubmit={submit}
+        formRef={formRef}
       >
         <FormField
           label="フォルダ名"

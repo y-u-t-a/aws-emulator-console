@@ -55,7 +55,7 @@ function ItemCreateForm({ tableName, table }: { tableName: string, table: Dynamo
 
   // キー属性の行は、キー名の変更と行の削除をできなくしている
   const keyNames = new Set(table.KeySchema.map(k => k.AttributeName))
-  const { values, setValues, errors, blur, reset, handleSubmit } = useValibotForm(createDynamoDbItemFormSchema, {
+  const { values, setValues, errors, blur, reset, handleSubmit, formRef } = useValibotForm(createDynamoDbItemFormSchema, {
     fields: table.KeySchema.map(k => ({ key: k.AttributeName, type: 'S' as const, value: '' })),
   })
   const fields = values.fields
@@ -100,6 +100,7 @@ function ItemCreateForm({ tableName, table }: { tableName: string, table: Dynamo
       submitting={submitting}
       errorText={errorText}
       onSubmit={submit}
+      formRef={formRef}
     >
       <Grid gridDefinition={[{ colspan: { default: 12, m: 8 } }, { colspan: { default: 12, m: 4 } }]}>
         <Container header={<Header variant="h2">フィールド</Header>}>

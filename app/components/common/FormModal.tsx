@@ -1,4 +1,4 @@
-import type { FormEvent, ReactNode } from 'react'
+import type { FormEvent, ReactNode, Ref } from 'react'
 import Box from '@cloudscape-design/components/box'
 import Button from '@cloudscape-design/components/button'
 import Modal from '@cloudscape-design/components/modal'
@@ -12,11 +12,13 @@ type Props = {
   submitting: boolean
   onDismiss: () => void
   onSubmit: (event?: FormEvent) => void
+  // useValibotForm の formRef。送信失敗時にエラー欄へフォーカスを移すのに使う
+  formRef?: Ref<HTMLFormElement>
   children: ReactNode
 }
 
 // フッターはフォームの外に描画されるため、送信ボタンは onSubmit を直接呼ぶ。Enter キーでの送信はフォームの submit イベントで受ける
-export function FormModal({ visible, header, description, submitText, submitting, onDismiss, onSubmit, children }: Props) {
+export function FormModal({ visible, header, description, submitText, submitting, onDismiss, onSubmit, formRef, children }: Props) {
   return (
     <Modal
       visible={visible}
@@ -50,6 +52,7 @@ export function FormModal({ visible, header, description, submitText, submitting
     >
       {description && <Box margin={{ bottom: 's' }}>{description}</Box>}
       <form
+        ref={formRef}
         onSubmit={onSubmit}
       >
         <SpaceBetween size="m">

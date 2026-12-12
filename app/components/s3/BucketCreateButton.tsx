@@ -21,7 +21,7 @@ export function BucketCreateButton({ variant, onCreated }: Props) {
   const notify = useNotify()
   const [visible, setVisible] = useState(false)
   const [submitting, setSubmitting] = useState(false)
-  const { values, setField, errors, blur, reset, handleSubmit } = useValibotForm(createS3BucketApiRequestSchema, initialValues)
+  const { values, setField, errors, blur, reset, handleSubmit, formRef } = useValibotForm(createS3BucketApiRequestSchema, initialValues)
 
   function open() {
     reset(initialValues)
@@ -60,6 +60,7 @@ export function BucketCreateButton({ variant, onCreated }: Props) {
         submitting={submitting}
         onDismiss={() => setVisible(false)}
         onSubmit={submit}
+        formRef={formRef}
       >
         <FormField
           label="バケット名"

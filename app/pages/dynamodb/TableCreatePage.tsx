@@ -46,7 +46,7 @@ export function TableCreatePage() {
   const notify = useNotify()
   const [submitting, setSubmitting] = useState(false)
   const [errorText, setErrorText] = useState<string>()
-  const { values, setField, errors, blur, handleSubmit } = useValibotForm(createDynamoDbTableApiRequestSchema, initialValues)
+  const { values, setField, errors, blur, handleSubmit, formRef } = useValibotForm(createDynamoDbTableApiRequestSchema, initialValues)
 
   const submit = handleSubmit(async ({ name, partitionKey, partitionKeyType, sortKey, sortKeyType }) => {
     setSubmitting(true)
@@ -79,6 +79,7 @@ export function TableCreatePage() {
       submitting={submitting}
       errorText={errorText}
       onSubmit={submit}
+      formRef={formRef}
     >
       <Container header={<Header variant="h2">テーブルの詳細</Header>}>
         <SpaceBetween size="l">
