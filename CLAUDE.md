@@ -29,9 +29,12 @@ npm run build
 
 # プロダクションプレビュー
 npm run preview
+
+# E2E テスト（Playwright）
+npm run test:e2e
 ```
 
-テストフレームワークは未設定。CI は lint と typecheck のみ実行する。
+E2E テストの実行には Floci のコンテナが必須。起動していないと接続エラーではなくタイムアウトで失敗するため、E2E が失敗したらまずコンテナの起動状態を確認し、起動していなければその旨をユーザーに伝える。CI は lint と typecheck のみ実行する。
 
 ## アーキテクチャ
 
