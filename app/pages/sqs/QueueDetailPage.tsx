@@ -10,7 +10,7 @@ import SpaceBetween from '@cloudscape-design/components/space-between'
 import type { SqsMessage, SqsQueueDetail } from '#shared/model/sqs'
 import { MessageList } from '../../components/sqs/MessageList'
 import { MessageReceiveControls } from '../../components/sqs/MessageReceiveControls'
-import { MessageSendButton } from '../../components/sqs/MessageSendButton'
+import { MessageSendForm } from '../../components/sqs/MessageSendForm'
 import { QueueEditButton } from '../../components/sqs/QueueEditButton'
 import { QueueTypeBadge } from '../../components/sqs/QueueTypeBadge'
 import { useFetch } from '../../hooks/useFetch'
@@ -80,31 +80,27 @@ export function QueueDetailPage() {
                   />
                 )}
               </Container>
+              {queue && (
+                <MessageSendForm
+                  queueName={queueName}
+                  fifo={queue.Type === 'fifo'}
+                  contentBasedDeduplication={queue.ContentBasedDeduplication}
+                  onSent={refresh}
+                />
+              )}
               <MessageList
                 queueName={queueName}
                 messages={messages}
                 onMessagesChange={setMessages}
                 onDeleted={refresh}
                 actions={(
-                  <SpaceBetween
-                    direction="horizontal"
-                    size="xs"
-                    alignItems="center"
-                  >
-                    <MessageReceiveControls
-                      queueName={queueName}
-                      onReceived={(received) => {
-                        setMessages(received)
-                        refresh()
-                      }}
-                    />
-                    <MessageSendButton
-                      queueName={queueName}
-                      fifo={queue?.Type === 'fifo'}
-                      contentBasedDeduplication={queue?.ContentBasedDeduplication ?? false}
-                      onSent={refresh}
-                    />
-                  </SpaceBetween>
+                  <MessageReceiveControls
+                    queueName={queueName}
+                    onReceived={(received) => {
+                      setMessages(received)
+                      refresh()
+                    }}
+                  />
                 )}
               />
             </SpaceBetween>
