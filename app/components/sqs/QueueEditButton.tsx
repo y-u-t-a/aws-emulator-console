@@ -18,7 +18,7 @@ export function QueueEditButton({ queueName, visibilityTimeout, onUpdated }: Pro
   const notify = useNotify()
   const [visible, setVisible] = useState(false)
   const [submitting, setSubmitting] = useState(false)
-  const { values, setField, errors, reset, handleSubmit } = useValibotForm(updateSqsQueueApiRequestSchema, { visibilityTimeout })
+  const { values, setField, errors, blur, reset, handleSubmit } = useValibotForm(updateSqsQueueApiRequestSchema, { visibilityTimeout })
 
   function open() {
     reset({ visibilityTimeout })
@@ -62,6 +62,7 @@ export function QueueEditButton({ queueName, visibilityTimeout, onUpdated }: Pro
           value={values.visibilityTimeout}
           errorText={errors.visibilityTimeout}
           onChange={value => setField('visibilityTimeout', value)}
+          onBlur={() => blur('visibilityTimeout')}
         />
       </FormModal>
     </>

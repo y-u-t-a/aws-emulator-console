@@ -27,7 +27,7 @@ export function MessageSendButton({ queueName, fifo, contentBasedDeduplication, 
   const notify = useNotify()
   const [visible, setVisible] = useState(false)
   const [submitting, setSubmitting] = useState(false)
-  const { values, setField, errors, reset, handleSubmit } = useValibotForm(sendSqsMessageApiRequestSchema, initialValues)
+  const { values, setField, errors, blur, reset, handleSubmit } = useValibotForm(sendSqsMessageApiRequestSchema, initialValues)
 
   const needsDeduplicationId = fifo && !contentBasedDeduplication
 
@@ -84,6 +84,7 @@ export function MessageSendButton({ queueName, fifo, contentBasedDeduplication, 
             rows={6}
             autoFocus
             onChange={({ detail }) => setField('body', detail.value)}
+            onBlur={() => blur('body')}
           />
         </FormField>
         {fifo && (
@@ -96,6 +97,7 @@ export function MessageSendButton({ queueName, fifo, contentBasedDeduplication, 
               value={values.messageGroupId ?? ''}
               placeholder="group-1"
               onChange={({ detail }) => setField('messageGroupId', detail.value)}
+              onBlur={() => blur('messageGroupId')}
             />
           </FormField>
         )}
@@ -109,6 +111,7 @@ export function MessageSendButton({ queueName, fifo, contentBasedDeduplication, 
               value={values.messageDeduplicationId ?? ''}
               placeholder="dedup-1"
               onChange={({ detail }) => setField('messageDeduplicationId', detail.value)}
+              onBlur={() => blur('messageDeduplicationId')}
             />
           </FormField>
         )}

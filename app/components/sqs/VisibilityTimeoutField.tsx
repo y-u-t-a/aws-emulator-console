@@ -5,9 +5,10 @@ type Props = {
   value: number
   errorText?: string
   onChange: (value: number) => void
+  onBlur: () => void
 }
 
-export function VisibilityTimeoutField({ value, errorText, onChange }: Props) {
+export function VisibilityTimeoutField({ value, errorText, onChange, onBlur }: Props) {
   return (
     <FormField
       label="可視性タイムアウト（秒）"
@@ -19,6 +20,7 @@ export function VisibilityTimeoutField({ value, errorText, onChange }: Props) {
         inputMode="numeric"
         value={Number.isNaN(value) ? '' : String(value)}
         onChange={({ detail }) => onChange(detail.value === '' ? Number.NaN : Number(detail.value))}
+        onBlur={onBlur}
       />
     </FormField>
   )

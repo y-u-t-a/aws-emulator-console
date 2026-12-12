@@ -19,7 +19,7 @@ export function FolderCreateButton({ bucketName, prefix, onCreated }: Props) {
   const notify = useNotify()
   const [visible, setVisible] = useState(false)
   const [submitting, setSubmitting] = useState(false)
-  const { values, setField, errors, reset, handleSubmit } = useValibotForm(
+  const { values, setField, errors, blur, reset, handleSubmit } = useValibotForm(
     createS3FolderApiRequestSchema,
     { bucketName, prefix, folderName: '' },
   )
@@ -72,6 +72,7 @@ export function FolderCreateButton({ bucketName, prefix, onCreated }: Props) {
             placeholder="my-folder"
             autoFocus
             onChange={({ detail }) => setField('folderName', detail.value)}
+            onBlur={() => blur('folderName')}
           />
         </FormField>
       </FormModal>

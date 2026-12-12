@@ -46,7 +46,7 @@ export function TableCreatePage() {
   const notify = useNotify()
   const [submitting, setSubmitting] = useState(false)
   const [errorText, setErrorText] = useState<string>()
-  const { values, setField, errors, handleSubmit } = useValibotForm(createDynamoDbTableApiRequestSchema, initialValues)
+  const { values, setField, errors, blur, handleSubmit } = useValibotForm(createDynamoDbTableApiRequestSchema, initialValues)
 
   const submit = handleSubmit(async ({ name, partitionKey, partitionKeyType, sortKey, sortKeyType }) => {
     setSubmitting(true)
@@ -92,6 +92,7 @@ export function TableCreatePage() {
               placeholder="my-table"
               autoFocus
               onChange={({ detail }) => setField('name', detail.value)}
+              onBlur={() => blur('name')}
             />
           </FormField>
           <FormField
@@ -104,6 +105,7 @@ export function TableCreatePage() {
                 value={values.partitionKey}
                 placeholder="id"
                 onChange={({ detail }) => setField('partitionKey', detail.value)}
+                onBlur={() => blur('partitionKey')}
               />
               <KeyTypeSelect
                 value={values.partitionKeyType}
@@ -128,6 +130,7 @@ export function TableCreatePage() {
                 value={values.sortKey ?? ''}
                 placeholder="createdAt"
                 onChange={({ detail }) => setField('sortKey', detail.value)}
+                onBlur={() => blur('sortKey')}
               />
               <KeyTypeSelect
                 value={values.sortKeyType}

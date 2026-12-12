@@ -57,12 +57,17 @@ function ItemCreateForm({ tableName, table }: { tableName: string, table: Dynamo
   const [submitting, setSubmitting] = useState(false)
 
   const keyNames = new Set(table.KeySchema.map(k => k.AttributeName))
-  const { values, setValues, errors, handleSubmit } = useValibotForm(createDynamoDbItemFormSchema, {
+  const { values, setValues, errors, blur, reset, handleSubmit } = useValibotForm(createDynamoDbItemFormSchema, {
     fields: table.KeySchema.map(k => ({ key: k.AttributeName, type: 'S' as const, value: '' })),
   })
   const fields = values.fields
 
   const canSubmit = fields.length > 0 && [...keyNames].every(k => fields.some(f => f.key === k))
+
+  function removeField(index: number) {
+    // エラーの表示は行の添字で管理しているため、行がずれる前の表示を消す
+    reset({ fields: fields.filter((_, i) => i !== index) })
+  }
 
   function updateField(index: number, patch: Partial<DynamoDbItemField>) {
     setValues(prev => ({
@@ -125,7 +130,7 @@ function ItemCreateForm({ tableName, table }: { tableName: string, table: Dynamo
               removeButtonAriaLabel={field => `${field.key || 'フィールド'} を削除`}
               isItemRemovable={field => !keyNames.has(field.key)}
               onAddButtonClick={() => setValues(prev => ({ fields: [...prev.fields, { key: '', type: 'S', value: '' }] }))}
-              onRemoveButtonClick={({ detail }) => setValues(prev => ({ fields: prev.fields.filter((_, i) => i !== detail.itemIndex) }))}
+              onRemoveButtonClick={({ detail }) => removeField(detail.itemIndex)}
               empty="フィールドがありません"
               definition={[
                 {
@@ -136,6 +141,7 @@ function ItemCreateForm({ tableName, table }: { tableName: string, table: Dynamo
                       placeholder="キー名"
                       disabled={keyNames.has(field.key)}
                       onChange={({ detail }) => updateField(index, { key: detail.value })}
+                      onBlur={() => blur(`fields.${index}.key`)}
                     />
                   ),
                   errorText: (_, index) => errors[`fields.${index}.key`],
@@ -168,6 +174,7 @@ function ItemCreateForm({ tableName, table }: { tableName: string, table: Dynamo
                           placeholder={field.type === 'N' ? '0' : field.type === 'NULL' ? 'null' : '値'}
                           readOnly={field.type === 'NULL'}
                           onChange={({ detail }) => updateField(index, { value: detail.value })}
+                          onBlur={() => blur(`fields.${index}.value`)}
                         />
                       ),
                   errorText: (_, index) => errors[`fields.${index}.value`],

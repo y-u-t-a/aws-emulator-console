@@ -27,7 +27,7 @@ export function QueueCreatePage() {
   const notify = useNotify()
   const [submitting, setSubmitting] = useState(false)
   const [errorText, setErrorText] = useState<string>()
-  const { values, setField, errors, handleSubmit } = useValibotForm(createSqsQueueApiRequestSchema, initialValues)
+  const { values, setField, errors, blur, handleSubmit } = useValibotForm(createSqsQueueApiRequestSchema, initialValues)
 
   const submit = handleSubmit(async ({ name, fifo, contentBasedDeduplication, visibilityTimeout }) => {
     setSubmitting(true)
@@ -84,6 +84,7 @@ export function QueueCreatePage() {
               placeholder={values.fifo ? 'my-queue.fifo' : 'my-queue'}
               autoFocus
               onChange={({ detail }) => setField('name', detail.value)}
+              onBlur={() => blur('name')}
             />
           </FormField>
           {values.fifo && (
@@ -100,6 +101,7 @@ export function QueueCreatePage() {
             value={values.visibilityTimeout}
             errorText={errors.visibilityTimeout}
             onChange={value => setField('visibilityTimeout', value)}
+            onBlur={() => blur('visibilityTimeout')}
           />
         </SpaceBetween>
       </Container>
