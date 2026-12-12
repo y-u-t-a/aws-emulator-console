@@ -10,6 +10,9 @@ export function useValibotForm<TSchema extends v.GenericSchema>(
   initialValues: v.InferInput<TSchema>,
 ) {
   const [values, setValues] = useState(initialValues)
+  // 最初の値。未保存の変更があるか（dirty）の判定に使う
+  const [baseline] = useState(() => JSON.stringify(initialValues))
+  const dirty = useMemo(() => JSON.stringify(values) !== baseline, [values, baseline])
   // エラーを表示する入力欄のパス（例: 'name', 'fields.0.value'）
   const [visiblePaths, setVisiblePaths] = useState<ReadonlySet<string>>(new Set())
   const formRef = useRef<HTMLFormElement>(null)
@@ -72,5 +75,5 @@ export function useValibotForm<TSchema extends v.GenericSchema>(
     }
   }
 
-  return { values, setValues, setField, errors, blur, reset, handleSubmit, formRef }
+  return { values, setValues, setField, errors, blur, reset, handleSubmit, formRef, dirty }
 }

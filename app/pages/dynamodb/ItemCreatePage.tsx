@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
+import Alert from '@cloudscape-design/components/alert'
 import AttributeEditor from '@cloudscape-design/components/attribute-editor'
 import Box from '@cloudscape-design/components/box'
 import Container from '@cloudscape-design/components/container'
-import ContentLayout from '@cloudscape-design/components/content-layout'
 import Grid from '@cloudscape-design/components/grid'
 import Header from '@cloudscape-design/components/header'
 import Input from '@cloudscape-design/components/input'
 import Select from '@cloudscape-design/components/select'
+import SpaceBetween from '@cloudscape-design/components/space-between'
+import StatusIndicator from '@cloudscape-design/components/status-indicator'
 import { createDynamoDbItemFormSchema } from '#shared/schema/dynamodb'
 import type {
   DynamoDbItem,
@@ -55,7 +57,7 @@ function ItemCreateForm({ tableName, table }: { tableName: string, table: Dynamo
 
   // キー属性の行は、キー名の変更と行の削除をできなくしている
   const keyNames = new Set(table.KeySchema.map(k => k.AttributeName))
-  const { values, setValues, errors, blur, reset, handleSubmit, formRef } = useValibotForm(createDynamoDbItemFormSchema, {
+  const { values, setValues, errors, blur, reset, handleSubmit, formRef, dirty } = useValibotForm(createDynamoDbItemFormSchema, {
     fields: table.KeySchema.map(k => ({ key: k.AttributeName, type: 'S' as const, value: '' })),
   })
   const fields = values.fields
@@ -98,6 +100,7 @@ function ItemCreateForm({ tableName, table }: { tableName: string, table: Dynamo
       cancelHref={dynamoDbTablePath(tableName)}
       submitText="アイテムを作成"
       submitting={submitting}
+      dirty={dirty}
       errorText={errorText}
       onSubmit={submit}
       formRef={formRef}
@@ -173,11 +176,25 @@ function ItemCreateForm({ tableName, table }: { tableName: string, table: Dynamo
 
 export function ItemCreatePage() {
   const { tableName = '' } = useParams()
-  const { data: table } = useFetch<DynamoDbTableDetail>(`/api/dynamodb/${encodeURIComponent(tableName)}`)
+  const { data: table, error } = useFetch<DynamoDbTableDetail>(`/api/dynamodb/${encodeURIComponent(tableName)}`)
 
   // キー属性の初期行を作るため、テーブル情報の取得を待ってからフォームを表示する
   if (!table) {
-    return <ContentLayout header={<Header variant="h1">アイテムを作成</Header>} />
+    return (
+      <SpaceBetween size="m">
+        <Header variant="h1">アイテムを作成</Header>
+        {error
+          ? (
+              <Alert
+                type="error"
+                header="テーブル情報を取得できませんでした"
+              >
+                {error.message}
+              </Alert>
+            )
+          : <StatusIndicator type="loading">テーブル情報を読み込み中</StatusIndicator>}
+      </SpaceBetween>
+    )
   }
 
   return (

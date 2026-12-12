@@ -27,7 +27,7 @@ export function QueueCreatePage() {
   const notify = useNotify()
   const [submitting, setSubmitting] = useState(false)
   const [errorText, setErrorText] = useState<string>()
-  const { values, setField, errors, blur, handleSubmit, formRef } = useValibotForm(createSqsQueueApiRequestSchema, initialValues)
+  const { values, setField, errors, blur, handleSubmit, formRef, dirty } = useValibotForm(createSqsQueueApiRequestSchema, initialValues)
 
   const submit = handleSubmit(async ({ name, fifo, contentBasedDeduplication, visibilityTimeout }) => {
     setSubmitting(true)
@@ -57,6 +57,7 @@ export function QueueCreatePage() {
       cancelHref="/sqs"
       submitText="キューを作成"
       submitting={submitting}
+      dirty={dirty}
       errorText={errorText}
       onSubmit={submit}
       formRef={formRef}

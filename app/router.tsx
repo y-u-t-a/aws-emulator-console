@@ -29,11 +29,12 @@ export const router = createBrowserRouter([
         path: 's3',
         handle: { breadcrumb: () => ({ text: 'S3', href: '/s3' }) } satisfies RouteHandle,
         children: [
-          { index: true, element: <BucketListPage /> },
+          { index: true, element: <BucketListPage />, handle: { contentType: 'table' } satisfies RouteHandle },
           {
             path: ':bucketName/*',
             element: <ObjectListPage />,
             handle: {
+              contentType: 'table',
               breadcrumb: ({ bucketName = '', '*': splat = '' }) => {
                 const keys = splat.split('/').filter(Boolean)
                 return [
@@ -52,11 +53,14 @@ export const router = createBrowserRouter([
         path: 'sqs',
         handle: { breadcrumb: () => ({ text: 'SQS', href: '/sqs' }) } satisfies RouteHandle,
         children: [
-          { index: true, element: <QueueListPage /> },
+          { index: true, element: <QueueListPage />, handle: { contentType: 'table' } satisfies RouteHandle },
           {
             path: 'create',
             element: <QueueCreatePage />,
-            handle: { breadcrumb: () => ({ text: 'キューを作成', href: sqsQueueCreatePath }) } satisfies RouteHandle,
+            handle: {
+              breadcrumb: () => ({ text: 'キューを作成', href: sqsQueueCreatePath }),
+              contentType: 'form',
+            } satisfies RouteHandle,
           },
           {
             path: 'queues/:queueName',
@@ -71,11 +75,14 @@ export const router = createBrowserRouter([
         path: 'dynamodb',
         handle: { breadcrumb: () => ({ text: 'DynamoDB', href: '/dynamodb' }) } satisfies RouteHandle,
         children: [
-          { index: true, element: <TableListPage /> },
+          { index: true, element: <TableListPage />, handle: { contentType: 'table' } satisfies RouteHandle },
           {
             path: 'create',
             element: <TableCreatePage />,
-            handle: { breadcrumb: () => ({ text: 'テーブルを作成', href: dynamoDbTableCreatePath }) } satisfies RouteHandle,
+            handle: {
+              breadcrumb: () => ({ text: 'テーブルを作成', href: dynamoDbTableCreatePath }),
+              contentType: 'form',
+            } satisfies RouteHandle,
           },
           {
             path: 'tables/:tableName',
@@ -89,6 +96,7 @@ export const router = createBrowserRouter([
                 element: <ItemCreatePage />,
                 handle: {
                   breadcrumb: ({ tableName = '' }) => ({ text: 'アイテムを作成', href: dynamoDbItemCreatePath(tableName) }),
+                  contentType: 'form',
                 } satisfies RouteHandle,
               },
             ],
