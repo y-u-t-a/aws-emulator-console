@@ -14,10 +14,9 @@ type NotificationsContextValue = {
 
 const NotificationsContext = createContext<NotificationsContextValue | null>(null)
 
-const AUTO_DISMISS_MS = 5000
-
 let nextId = 0
 
+// Cloudscape の Flashbar のガイドラインに従い、通知は利用者が閉じるまで残す
 export function NotificationsProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<FlashbarProps.MessageDefinition[]>([])
 
@@ -37,10 +36,6 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       },
       ...prev,
     ])
-    // エラーは読み落とさないよう、利用者が閉じるまで残す
-    if (notification.type !== 'error') {
-      setTimeout(() => dismiss(id), AUTO_DISMISS_MS)
-    }
   }, [dismiss])
 
   const value = useMemo(() => ({ items, notify }), [items, notify])
