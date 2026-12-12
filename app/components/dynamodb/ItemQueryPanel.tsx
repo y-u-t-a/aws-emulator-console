@@ -124,7 +124,6 @@ export function ItemQueryPanel({ tableName, partitionKeyName, sortKeyName, keySc
               />
             </FormField>
             <Button
-              variant="primary"
               loading={loading}
               onClick={() => execute()}
             >

@@ -113,7 +113,6 @@ export function ItemScanPanel({ tableName, keySchema }: Props) {
               />
             </FormField>
             <Button
-              variant="primary"
               loading={loading}
               onClick={execute}
             >
