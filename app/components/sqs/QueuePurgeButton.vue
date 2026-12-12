@@ -12,7 +12,6 @@ const emits = defineEmits<{
 const toast = useToast()
 
 const isOpen = ref(false)
-const submitting = ref(false)
 const canPurge = computed(() => props.queues.length > 0)
 
 const openPurgeForm = () => {
@@ -23,7 +22,6 @@ const submitPurge = async () => {
   if (!canPurge.value) return
 
   const names = props.queues.map(queue => queue.Name)
-  submitting.value = true
   try {
     await $fetch('/api/sqs/queues', {
       method: 'PATCH',
@@ -42,8 +40,6 @@ const submitPurge = async () => {
       description: e instanceof Error ? e.message : undefined,
       color: 'error',
     })
-  } finally {
-    submitting.value = false
   }
 }
 </script>
@@ -61,12 +57,11 @@ const submitPurge = async () => {
   <UModal
     v-model:open="isOpen"
     title="SQSキューのメッセージクリア"
+    description="以下のキューのメッセージをすべて削除します。処理中のメッセージも消えます。よろしいですか？"
+    :ui="{ footer: 'justify-end' }"
   >
     <template #body>
-      <p class="mb-4">
-        以下のキューのメッセージをすべて削除します。処理中のメッセージも消えます。よろしいですか？
-      </p>
-      <ul class="mb-4 list-disc pl-6">
+      <ul class="list-disc pl-6">
         <li
           v-for="queue in queues"
           :key="queue.Name"
@@ -74,25 +69,23 @@ const submitPurge = async () => {
           {{ queue.Name }}
         </li>
       </ul>
-      <div class="flex justify-end gap-2">
-        <UButton
-          type="button"
-          color="neutral"
-          variant="ghost"
-          @click="isOpen = false"
-        >
-          キャンセル
-        </UButton>
-        <UButton
-          type="button"
-          color="warning"
-          :loading="submitting"
-          :disabled="!canPurge"
-          @click="submitPurge"
-        >
-          クリア
-        </UButton>
-      </div>
+    </template>
+    <template #footer="{ close }">
+      <UButton
+        color="neutral"
+        variant="ghost"
+        @click="close"
+      >
+        キャンセル
+      </UButton>
+      <UButton
+        color="warning"
+        loading-auto
+        :disabled="!canPurge"
+        @click="submitPurge"
+      >
+        クリア
+      </UButton>
     </template>
   </UModal>
 </template>

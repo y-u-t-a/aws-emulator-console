@@ -62,9 +62,11 @@ async function submitUpdate(event: FormSubmitEvent<UpdateSqsQueueApiRequest>) {
   <UModal
     v-model:open="isOpen"
     title="SQSキュー設定変更"
+    :ui="{ footer: 'justify-end' }"
   >
     <template #body>
       <UForm
+        id="queue-edit-form"
         ref="form"
         :schema="updateSqsQueueApiRequestSchema"
         :state="state"
@@ -85,25 +87,25 @@ async function submitUpdate(event: FormSubmitEvent<UpdateSqsQueueApiRequest>) {
           />
           <span class="ml-2 text-sm">秒</span>
         </UFormField>
-        <div class="flex justify-end gap-2">
-          <UButton
-            type="button"
-            color="neutral"
-            variant="ghost"
-            @click="isOpen = false"
-          >
-            キャンセル
-          </UButton>
-          <UButton
-            type="submit"
-            color="primary"
-            :loading="submitting"
-            :disabled="!isValid"
-          >
-            更新
-          </UButton>
-        </div>
       </UForm>
+    </template>
+    <template #footer="{ close }">
+      <UButton
+        color="neutral"
+        variant="ghost"
+        @click="close"
+      >
+        キャンセル
+      </UButton>
+      <UButton
+        type="submit"
+        form="queue-edit-form"
+        color="primary"
+        :loading="submitting"
+        :disabled="!isValid"
+      >
+        更新
+      </UButton>
     </template>
   </UModal>
 </template>

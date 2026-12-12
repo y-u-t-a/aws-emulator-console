@@ -76,9 +76,11 @@ async function submitCreate(event: FormSubmitEvent<CreateDynamoDbTableApiRequest
   <UModal
     v-model:open="isOpen"
     title="DynamoDB テーブル作成"
+    :ui="{ footer: 'justify-end' }"
   >
     <template #body>
       <UForm
+        id="table-create-form"
         ref="form"
         :schema="createDynamoDbTableApiRequestSchema"
         :state="state"
@@ -104,7 +106,7 @@ async function submitCreate(event: FormSubmitEvent<CreateDynamoDbTableApiRequest
           name="partitionKey"
           required
         >
-          <div class="flex gap-2">
+          <UFieldGroup class="w-full">
             <UInput
               v-model="state.partitionKey"
               placeholder="id"
@@ -115,7 +117,7 @@ async function submitCreate(event: FormSubmitEvent<CreateDynamoDbTableApiRequest
               :items="keyTypeItems"
               class="w-36"
             />
-          </div>
+          </UFieldGroup>
         </UFormField>
 
         <UFormField
@@ -123,7 +125,7 @@ async function submitCreate(event: FormSubmitEvent<CreateDynamoDbTableApiRequest
           name="sortKey"
           help="省略可"
         >
-          <div class="flex gap-2">
+          <UFieldGroup class="w-full">
             <UInput
               v-model="state.sortKey"
               placeholder="createdAt"
@@ -135,28 +137,27 @@ async function submitCreate(event: FormSubmitEvent<CreateDynamoDbTableApiRequest
               :disabled="!state.sortKey"
               class="w-36"
             />
-          </div>
+          </UFieldGroup>
         </UFormField>
-
-        <div class="flex justify-end gap-2">
-          <UButton
-            type="button"
-            color="neutral"
-            variant="ghost"
-            @click="isOpen = false"
-          >
-            キャンセル
-          </UButton>
-          <UButton
-            type="submit"
-            color="primary"
-            :loading="submitting"
-            :disabled="!isValid"
-          >
-            作成
-          </UButton>
-        </div>
       </UForm>
+    </template>
+    <template #footer="{ close }">
+      <UButton
+        color="neutral"
+        variant="ghost"
+        @click="close"
+      >
+        キャンセル
+      </UButton>
+      <UButton
+        type="submit"
+        form="table-create-form"
+        color="primary"
+        :loading="submitting"
+        :disabled="!isValid"
+      >
+        作成
+      </UButton>
     </template>
   </UModal>
 </template>

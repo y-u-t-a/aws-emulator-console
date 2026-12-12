@@ -14,7 +14,6 @@ const emits = defineEmits<{
 
 const toast = useToast()
 const isOpen = ref(false)
-const submitting = ref(false)
 const canDelete = computed(() => props.items.length > 0)
 
 function extractKey(item: DynamoDbItem): Record<string, string | number> {
@@ -30,7 +29,6 @@ function itemLabel(item: DynamoDbItem): string {
 }
 
 async function submitDelete() {
-  submitting.value = true
   try {
     await $fetch(`/api/dynamodb/${props.tableName}/items`, {
       method: 'DELETE',
@@ -49,8 +47,6 @@ async function submitDelete() {
       description: e instanceof Error ? e.message : undefined,
       color: 'error',
     })
-  } finally {
-    submitting.value = false
   }
 }
 </script>
@@ -68,12 +64,11 @@ async function submitDelete() {
   <UModal
     v-model:open="isOpen"
     title="アイテム削除"
+    description="以下のアイテムを削除します。よろしいですか？"
+    :ui="{ footer: 'justify-end' }"
   >
     <template #body>
-      <p class="mb-4">
-        以下のアイテムを削除します。よろしいですか？
-      </p>
-      <ul class="mb-4 list-disc pl-6 text-sm">
+      <ul class="list-disc pl-6 text-sm">
         <li
           v-for="item in items"
           :key="itemLabel(item)"
@@ -81,22 +76,22 @@ async function submitDelete() {
           {{ itemLabel(item) }}
         </li>
       </ul>
-      <div class="flex justify-end gap-2">
-        <UButton
-          color="neutral"
-          variant="ghost"
-          @click="isOpen = false"
-        >
-          キャンセル
-        </UButton>
-        <UButton
-          color="error"
-          :loading="submitting"
-          @click="submitDelete"
-        >
-          削除
-        </UButton>
-      </div>
+    </template>
+    <template #footer="{ close }">
+      <UButton
+        color="neutral"
+        variant="ghost"
+        @click="close"
+      >
+        キャンセル
+      </UButton>
+      <UButton
+        color="error"
+        loading-auto
+        @click="submitDelete"
+      >
+        削除
+      </UButton>
     </template>
   </UModal>
 </template>

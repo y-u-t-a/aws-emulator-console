@@ -12,14 +12,12 @@ const emits = defineEmits<{
 const toast = useToast()
 
 const isOpen = ref(false)
-const submitting = ref(false)
 const canDelete = computed(() => props.tables.length > 0)
 
 const submitDelete = async () => {
   if (!canDelete.value) return
 
   const names = props.tables.map(t => t.Name)
-  submitting.value = true
   try {
     await $fetch('/api/dynamodb/tables', {
       method: 'DELETE',
@@ -38,8 +36,6 @@ const submitDelete = async () => {
       description: e instanceof Error ? e.message : undefined,
       color: 'error',
     })
-  } finally {
-    submitting.value = false
   }
 }
 </script>
@@ -57,12 +53,11 @@ const submitDelete = async () => {
   <UModal
     v-model:open="isOpen"
     title="DynamoDB テーブル削除"
+    description="以下のテーブルを削除します。テーブル内のアイテムもすべて失われます。よろしいですか？"
+    :ui="{ footer: 'justify-end' }"
   >
     <template #body>
-      <p class="mb-4">
-        以下のテーブルを削除します。テーブル内のアイテムもすべて失われます。よろしいですか？
-      </p>
-      <ul class="mb-4 list-disc pl-6">
+      <ul class="list-disc pl-6">
         <li
           v-for="table in tables"
           :key="table.Name"
@@ -70,24 +65,22 @@ const submitDelete = async () => {
           {{ table.Name }}
         </li>
       </ul>
-      <div class="flex justify-end gap-2">
-        <UButton
-          type="button"
-          color="neutral"
-          variant="ghost"
-          @click="isOpen = false"
-        >
-          キャンセル
-        </UButton>
-        <UButton
-          type="button"
-          color="error"
-          :loading="submitting"
-          @click="submitDelete"
-        >
-          削除
-        </UButton>
-      </div>
+    </template>
+    <template #footer="{ close }">
+      <UButton
+        color="neutral"
+        variant="ghost"
+        @click="close"
+      >
+        キャンセル
+      </UButton>
+      <UButton
+        color="error"
+        loading-auto
+        @click="submitDelete"
+      >
+        削除
+      </UButton>
     </template>
   </UModal>
 </template>

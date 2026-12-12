@@ -72,9 +72,11 @@ async function submitSend(event: FormSubmitEvent<SendSqsMessageApiRequest>) {
   <UModal
     v-model:open="isOpen"
     title="メッセージ送信"
+    :ui="{ footer: 'justify-end' }"
   >
     <template #body>
       <UForm
+        id="message-send-form"
         ref="form"
         :schema="sendSqsMessageApiRequestSchema"
         :state="state"
@@ -119,25 +121,25 @@ async function submitSend(event: FormSubmitEvent<SendSqsMessageApiRequest>) {
             class="w-full"
           />
         </UFormField>
-        <div class="flex justify-end gap-2">
-          <UButton
-            type="button"
-            color="neutral"
-            variant="ghost"
-            @click="isOpen = false"
-          >
-            キャンセル
-          </UButton>
-          <UButton
-            type="submit"
-            color="primary"
-            :loading="submitting"
-            :disabled="!isValid"
-          >
-            送信
-          </UButton>
-        </div>
       </UForm>
+    </template>
+    <template #footer="{ close }">
+      <UButton
+        color="neutral"
+        variant="ghost"
+        @click="close"
+      >
+        キャンセル
+      </UButton>
+      <UButton
+        type="submit"
+        form="message-send-form"
+        color="primary"
+        :loading="submitting"
+        :disabled="!isValid"
+      >
+        送信
+      </UButton>
     </template>
   </UModal>
 </template>

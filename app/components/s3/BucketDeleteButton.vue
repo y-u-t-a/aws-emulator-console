@@ -12,7 +12,6 @@ const emits = defineEmits<{
 const toast = useToast()
 
 const isOpen = ref(false)
-const submitting = ref(false)
 const canDelete = computed(() => props.buckets.length > 0)
 
 const openDeleteForm = () => {
@@ -23,7 +22,6 @@ const submitDelete = async () => {
   if (!canDelete.value) return
 
   const names = props.buckets.map(bucket => bucket.Name)
-  submitting.value = true
   try {
     await $fetch('/api/s3/buckets', {
       method: 'DELETE',
@@ -42,8 +40,6 @@ const submitDelete = async () => {
       description: e instanceof Error ? e.message : undefined,
       color: 'error',
     })
-  } finally {
-    submitting.value = false
   }
 }
 </script>
@@ -61,12 +57,11 @@ const submitDelete = async () => {
   <UModal
     v-model:open="isOpen"
     title="S3バケット削除"
+    description="以下のバケットを削除します。バケット内のオブジェクトもすべて削除されます。よろしいですか？"
+    :ui="{ footer: 'justify-end' }"
   >
     <template #body>
-      <p class="mb-4">
-        以下のバケットを削除します。バケット内のオブジェクトもすべて削除されます。よろしいですか？
-      </p>
-      <ul class="mb-4 list-disc pl-6">
+      <ul class="list-disc pl-6">
         <li
           v-for="bucket in buckets"
           :key="bucket.Name"
@@ -74,25 +69,23 @@ const submitDelete = async () => {
           {{ bucket.Name }}
         </li>
       </ul>
-      <div class="flex justify-end gap-2">
-        <UButton
-          type="button"
-          color="neutral"
-          variant="ghost"
-          @click="isOpen = false"
-        >
-          キャンセル
-        </UButton>
-        <UButton
-          type="button"
-          color="error"
-          :loading="submitting"
-          :disabled="!canDelete"
-          @click="submitDelete"
-        >
-          削除
-        </UButton>
-      </div>
+    </template>
+    <template #footer="{ close }">
+      <UButton
+        color="neutral"
+        variant="ghost"
+        @click="close"
+      >
+        キャンセル
+      </UButton>
+      <UButton
+        color="error"
+        loading-auto
+        :disabled="!canDelete"
+        @click="submitDelete"
+      >
+        削除
+      </UButton>
     </template>
   </UModal>
 </template>

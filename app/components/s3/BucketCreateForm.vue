@@ -56,9 +56,11 @@ async function submitCreate(event: FormSubmitEvent<CreateS3BucketApiRequest>) {
   <UModal
     v-model:open="isOpen"
     title="S3バケット作成"
+    :ui="{ footer: 'justify-end' }"
   >
     <template #body>
       <UForm
+        id="bucket-create-form"
         ref="form"
         :schema="createS3BucketApiRequestSchema"
         :state="state"
@@ -77,25 +79,25 @@ async function submitCreate(event: FormSubmitEvent<CreateS3BucketApiRequest>) {
             class="w-full"
           />
         </UFormField>
-        <div class="flex justify-end gap-2">
-          <UButton
-            type="button"
-            color="neutral"
-            variant="ghost"
-            @click="isOpen = false"
-          >
-            キャンセル
-          </UButton>
-          <UButton
-            type="submit"
-            color="primary"
-            :loading="submitting"
-            :disabled="!isValid"
-          >
-            作成
-          </UButton>
-        </div>
       </UForm>
+    </template>
+    <template #footer="{ close }">
+      <UButton
+        color="neutral"
+        variant="ghost"
+        @click="close"
+      >
+        キャンセル
+      </UButton>
+      <UButton
+        type="submit"
+        form="bucket-create-form"
+        color="primary"
+        :loading="submitting"
+        :disabled="!isValid"
+      >
+        作成
+      </UButton>
     </template>
   </UModal>
 </template>

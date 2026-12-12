@@ -13,7 +13,6 @@ const emits = defineEmits<{
 const toast = useToast()
 
 const isOpen = ref(false)
-const submitting = ref(false)
 const canDelete = computed(() => props.objects.length > 0)
 
 const openDeleteForm = () => {
@@ -24,7 +23,6 @@ const submitDelete = async () => {
   if (!canDelete.value) return
 
   const keys = props.objects.map(object => object.Key)
-  submitting.value = true
   try {
     await $fetch(`/api/s3/${props.bucketName}/objects` as '/api/s3/:bucketName/objects', {
       method: 'DELETE',
@@ -43,8 +41,6 @@ const submitDelete = async () => {
       description: e instanceof Error ? e.message : undefined,
       color: 'error',
     })
-  } finally {
-    submitting.value = false
   }
 }
 </script>
@@ -62,12 +58,11 @@ const submitDelete = async () => {
   <UModal
     v-model:open="isOpen"
     title="S3オブジェクト削除"
+    description="以下のオブジェクトを削除します。フォルダの場合は配下のオブジェクトもすべて削除されます。よろしいですか？"
+    :ui="{ footer: 'justify-end' }"
   >
     <template #body>
-      <p class="mb-4">
-        以下のオブジェクトを削除します。フォルダの場合は配下のオブジェクトもすべて削除されます。よろしいですか？
-      </p>
-      <ul class="mb-4 list-disc pl-6">
+      <ul class="list-disc pl-6">
         <li
           v-for="object in objects"
           :key="object.Key"
@@ -75,25 +70,23 @@ const submitDelete = async () => {
           {{ object.Key }}
         </li>
       </ul>
-      <div class="flex justify-end gap-2">
-        <UButton
-          type="button"
-          color="neutral"
-          variant="ghost"
-          @click="isOpen = false"
-        >
-          キャンセル
-        </UButton>
-        <UButton
-          type="button"
-          color="error"
-          :loading="submitting"
-          :disabled="!canDelete"
-          @click="submitDelete"
-        >
-          削除
-        </UButton>
-      </div>
+    </template>
+    <template #footer="{ close }">
+      <UButton
+        color="neutral"
+        variant="ghost"
+        @click="close"
+      >
+        キャンセル
+      </UButton>
+      <UButton
+        color="error"
+        loading-auto
+        :disabled="!canDelete"
+        @click="submitDelete"
+      >
+        削除
+      </UButton>
     </template>
   </UModal>
 </template>
