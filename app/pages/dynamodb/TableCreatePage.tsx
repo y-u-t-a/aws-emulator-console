@@ -1,0 +1,143 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router'
+import Container from '@cloudscape-design/components/container'
+import FormField from '@cloudscape-design/components/form-field'
+import Grid from '@cloudscape-design/components/grid'
+import Header from '@cloudscape-design/components/header'
+import Input from '@cloudscape-design/components/input'
+import Select from '@cloudscape-design/components/select'
+import SpaceBetween from '@cloudscape-design/components/space-between'
+import { createDynamoDbTableApiRequestSchema } from '#shared/schema/dynamodb'
+import type { CreateDynamoDbTableApiRequest } from '#shared/model/dynamodb'
+import { CreatePageForm } from '../../components/common/CreatePageForm'
+import { useNotify } from '../../components/common/Notifications'
+import { useValibotForm } from '../../hooks/useValibotForm'
+import { apiFetch, errorMessage } from '../../utils/api'
+
+type KeyType = CreateDynamoDbTableApiRequest['partitionKeyType']
+
+const keyTypeOptions: { label: string, value: KeyType }[] = [
+  { label: 'String (S)', value: 'S' },
+  { label: 'Number (N)', value: 'N' },
+  { label: 'Binary (B)', value: 'B' },
+]
+
+const initialValues: CreateDynamoDbTableApiRequest = {
+  name: '',
+  partitionKey: '',
+  partitionKeyType: 'S',
+  sortKey: '',
+  sortKeyType: 'S',
+}
+
+function KeyTypeSelect({ value, ariaLabel, onChange }: { value: KeyType | undefined, ariaLabel: string, onChange: (value: KeyType) => void }) {
+  return (
+    <Select
+      selectedOption={keyTypeOptions.find(option => option.value === value) ?? null}
+      options={keyTypeOptions}
+      ariaLabel={ariaLabel}
+      onChange={({ detail }) => onChange(detail.selectedOption.value as KeyType)}
+    />
+  )
+}
+
+export function TableCreatePage() {
+  const navigate = useNavigate()
+  const notify = useNotify()
+  const [submitting, setSubmitting] = useState(false)
+  const [errorText, setErrorText] = useState<string>()
+  const { values, setField, errors, handleSubmit } = useValibotForm(createDynamoDbTableApiRequestSchema, initialValues)
+
+  const submit = handleSubmit(async ({ name, partitionKey, partitionKeyType, sortKey, sortKeyType }) => {
+    setSubmitting(true)
+    setErrorText(undefined)
+    try {
+      await apiFetch('/api/dynamodb/tables', {
+        method: 'POST',
+        body: {
+          name,
+          partitionKey,
+          partitionKeyType,
+          sortKey: sortKey || undefined,
+          sortKeyType: sortKey ? sortKeyType : undefined,
+        } satisfies CreateDynamoDbTableApiRequest,
+      })
+      notify({ type: 'success', header: 'テーブルを作成しました', content: name })
+      navigate('/dynamodb')
+    } catch (e) {
+      setErrorText(errorMessage(e) ?? 'テーブルの作成に失敗しました')
+    } finally {
+      setSubmitting(false)
+    }
+  })
+
+  return (
+    <CreatePageForm
+      title="テーブルを作成"
+      cancelHref="/dynamodb"
+      submitText="テーブルを作成"
+      submitting={submitting}
+      errorText={errorText}
+      onSubmit={submit}
+    >
+      <Container header={<Header variant="h2">テーブルの詳細</Header>}>
+        <SpaceBetween size="l">
+          <FormField
+            label="テーブル名"
+            constraintText="3〜255文字の英数字・アンダースコア・ハイフン・ドット"
+            errorText={errors.name}
+          >
+            <Input
+              value={values.name}
+              placeholder="my-table"
+              autoFocus
+              onChange={({ detail }) => setField('name', detail.value)}
+            />
+          </FormField>
+          <FormField
+            label="パーティションキー"
+            errorText={errors.partitionKey}
+            stretch
+          >
+            <Grid gridDefinition={[{ colspan: 8 }, { colspan: 4 }]}>
+              <Input
+                value={values.partitionKey}
+                placeholder="id"
+                onChange={({ detail }) => setField('partitionKey', detail.value)}
+              />
+              <KeyTypeSelect
+                value={values.partitionKeyType}
+                ariaLabel="パーティションキーの型"
+                onChange={value => setField('partitionKeyType', value)}
+              />
+            </Grid>
+          </FormField>
+          <FormField
+            label={(
+              <span>
+                ソートキー
+                {' '}
+                <i>- オプション</i>
+              </span>
+            )}
+            errorText={errors.sortKey}
+            stretch
+          >
+            <Grid gridDefinition={[{ colspan: 8 }, { colspan: 4 }]}>
+              <Input
+                value={values.sortKey ?? ''}
+                placeholder="createdAt"
+                onChange={({ detail }) => setField('sortKey', detail.value)}
+              />
+              <KeyTypeSelect
+                value={values.sortKeyType}
+                ariaLabel="ソートキーの型"
+                onChange={value => setField('sortKeyType', value)}
+              />
+            </Grid>
+          </FormField>
+        </SpaceBetween>
+      </Container>
+    </CreatePageForm>
+  )
+}

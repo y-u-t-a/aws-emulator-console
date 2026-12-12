@@ -7,13 +7,12 @@ import Link from '@cloudscape-design/components/link'
 import SpaceBetween from '@cloudscape-design/components/space-between'
 import Table from '@cloudscape-design/components/table'
 import type { SqsQueue } from '#shared/model/sqs'
-import { QueueCreateButton } from '../../components/sqs/QueueCreateButton'
 import { QueueDeleteButton } from '../../components/sqs/QueueDeleteButton'
 import { QueuePurgeButton } from '../../components/sqs/QueuePurgeButton'
 import { QueueTypeBadge } from '../../components/sqs/QueueTypeBadge'
 import { useFetch } from '../../hooks/useFetch'
 import { useFollow } from '../../hooks/useFollow'
-import { sqsQueuePath } from '../../utils/paths'
+import { sqsQueueCreatePath, sqsQueuePath } from '../../utils/paths'
 
 export function QueueListPage() {
   const follow = useFollow()
@@ -92,7 +91,13 @@ export function QueueListPage() {
                   queues={selected}
                   onDeleted={reload}
                 />
-                <QueueCreateButton onCreated={reload} />
+                <Button
+                  variant="primary"
+                  href={sqsQueueCreatePath}
+                  onFollow={follow}
+                >
+                  キューを作成
+                </Button>
               </SpaceBetween>
             )}
           >

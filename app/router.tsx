@@ -4,11 +4,20 @@ import { HomePage } from './pages/HomePage'
 import { BucketListPage } from './pages/s3/BucketListPage'
 import { ObjectListPage } from './pages/s3/ObjectListPage'
 import { QueueListPage } from './pages/sqs/QueueListPage'
+import { QueueCreatePage } from './pages/sqs/QueueCreatePage'
 import { QueueDetailPage } from './pages/sqs/QueueDetailPage'
 import { TableListPage } from './pages/dynamodb/TableListPage'
+import { TableCreatePage } from './pages/dynamodb/TableCreatePage'
 import { TableDetailPage } from './pages/dynamodb/TableDetailPage'
 import { ItemCreatePage } from './pages/dynamodb/ItemCreatePage'
-import { dynamoDbItemCreatePath, dynamoDbTablePath, s3ObjectsPath, sqsQueuePath } from './utils/paths'
+import {
+  dynamoDbItemCreatePath,
+  dynamoDbTableCreatePath,
+  dynamoDbTablePath,
+  s3ObjectsPath,
+  sqsQueueCreatePath,
+  sqsQueuePath,
+} from './utils/paths'
 
 export const router = createBrowserRouter([
   {
@@ -45,7 +54,12 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <QueueListPage /> },
           {
-            path: ':queueName',
+            path: 'create',
+            element: <QueueCreatePage />,
+            handle: { breadcrumb: () => ({ text: 'キューを作成', href: sqsQueueCreatePath }) } satisfies RouteHandle,
+          },
+          {
+            path: 'queues/:queueName',
             element: <QueueDetailPage />,
             handle: {
               breadcrumb: ({ queueName = '' }) => ({ text: queueName, href: sqsQueuePath(queueName) }),
@@ -59,7 +73,12 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <TableListPage /> },
           {
-            path: ':tableName',
+            path: 'create',
+            element: <TableCreatePage />,
+            handle: { breadcrumb: () => ({ text: 'テーブルを作成', href: dynamoDbTableCreatePath }) } satisfies RouteHandle,
+          },
+          {
+            path: 'tables/:tableName',
             handle: {
               breadcrumb: ({ tableName = '' }) => ({ text: tableName, href: dynamoDbTablePath(tableName) }),
             } satisfies RouteHandle,

@@ -1,16 +1,16 @@
 import { expect, test, type Page } from '@playwright/test'
 
 async function createQueue(page: Page, queueName: string) {
-  await page.getByRole('button', { name: 'キュー作成' }).click()
-  const dialog = page.getByRole('dialog')
-  await dialog.getByRole('textbox', { name: 'キュー名' }).fill(queueName)
-  await dialog.getByRole('button', { name: '作成' }).click()
+  await page.getByRole('link', { name: 'キューを作成' }).click()
+  await expect(page).toHaveURL('/sqs/create')
+  await page.getByRole('textbox', { name: 'キュー名' }).fill(queueName)
+  await page.getByRole('button', { name: 'キューを作成' }).click()
   await expect(page.getByRole('link', { name: queueName })).toBeVisible()
 }
 
 async function navigateToQueue(page: Page, queueName: string) {
   await page.getByRole('link', { name: queueName }).click()
-  await expect(page).toHaveURL(`/sqs/${queueName}`)
+  await expect(page).toHaveURL(`/sqs/queues/${queueName}`)
 }
 
 test.describe('SQS', () => {

@@ -8,12 +8,11 @@ import SpaceBetween from '@cloudscape-design/components/space-between'
 import Table from '@cloudscape-design/components/table'
 import type { DynamoDbTable } from '#shared/model/dynamodb'
 import { KeySchemaBadges } from '../../components/dynamodb/KeySchemaBadges'
-import { TableCreateButton } from '../../components/dynamodb/TableCreateButton'
 import { TableDeleteButton } from '../../components/dynamodb/TableDeleteButton'
 import { TableStatus } from '../../components/dynamodb/TableStatus'
 import { useFetch } from '../../hooks/useFetch'
 import { useFollow } from '../../hooks/useFollow'
-import { dynamoDbTablePath } from '../../utils/paths'
+import { dynamoDbTableCreatePath, dynamoDbTablePath } from '../../utils/paths'
 
 export function TableListPage() {
   const follow = useFollow()
@@ -87,7 +86,13 @@ export function TableListPage() {
                   tables={selected}
                   onDeleted={reload}
                 />
-                <TableCreateButton onCreated={reload} />
+                <Button
+                  variant="primary"
+                  href={dynamoDbTableCreatePath}
+                  onFollow={follow}
+                >
+                  テーブルを作成
+                </Button>
               </SpaceBetween>
             )}
           >
