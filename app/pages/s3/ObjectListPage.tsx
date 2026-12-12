@@ -142,7 +142,8 @@ export function ObjectListPage() {
             </SpaceBetween>
           )}
         >
-          {bucketName}
+          {/* 見出しはパンくずリストの末尾と一致させる */}
+          {objectKeys.at(-1) ?? bucketName}
         </Header>
       )}
     />
